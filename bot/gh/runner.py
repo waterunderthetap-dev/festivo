@@ -705,7 +705,7 @@ def handle_callback(bot: Bot, call: dict) -> None:
                 before = len(orders)
                 orders = tickets.add_order(
                     orders, order_id=order_id, event_id=int(event_id), event_title=pick(event.get("title"), "ru"),
-                    qty=int(qty or 1), buyer_id=0,
+                    qty=int(qty or 1), buyer_id=int(buyer_id) if str(buyer_id).isdigit() else 0,
                     buyer_name=str(buyer_name), code=code, amount=price * int(qty or 1),
                 )
                 if len(orders) != before:

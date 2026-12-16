@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "code": "ABVSFBJW",
+    "buyer": 8396883978,
+    "event_id": 1,
+    "event_title": "Навруз Фест 2027",
+    "starts_at": "2027-03-21T14:00:00+05:00",
+    "venue_name": "Humo Arena",
+    "address": "Ташкент, Чиланзар, 1-й квартал",
+    "cover_url": "img/navruz.webp",
+    "type_title": "Standard",
+    "qty": 1,
+    "status": "active",
+    "created_at": "2026-12-16T12:34:00+00:00",
+    "qr_url": ""
+  },
+  {
+    "code": "ABVSFFTA",
+    "buyer": 8396883978,
+    "event_id": 2,
+    "event_title": "Silk Road Jazz",
+    "starts_at": "2027-02-14T19:00:00+05:00",
+    "venue_name": "Ilkhom Theatre",
+    "address": "Ташкент, Юнусабад, Пахтакорская 5",
+    "cover_url": "img/jazz.webp",
+    "type_title": "Standard",
+    "qty": 2,
+    "status": "active",
+    "created_at": "2026-12-16T13:47:49+00:00",
+    "qr_url": ""
+  },
+  {
+    "code": "ABVSFJHA",
+    "buyer": 8396883978,
+    "event_id": 2,
+    "event_title": "Silk Road Jazz",
+    "starts_at": "2027-02-14T19:00:00+05:00",
+    "venue_name": "Ilkhom Theatre",
+    "address": "Ташкент, Юнусабад, Пахтакорская 5",
+    "cover_url": "img/jazz.webp",
+    "type_title": "Standard",
+    "qty": 2,
+    "status": "active",
+    "created_at": "2026-12-16T14:49:23+00:00",
+    "qr_url": ""
+  }
+]
