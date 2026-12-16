@@ -11,5 +11,18 @@
     "amount": 99000,
     "created_at": "2026-12-16T12:34:00+00:00",
     "scans": []
+  },
+  {
+    "id": "abvsffta",
+    "event_id": 2,
+    "event": "Silk Road Jazz",
+    "qty": 2,
+    "used": 0,
+    "buyer_id": 0,
+    "buyer": "Достонхожа­­­­­­­ ­­­­ @ravshanov_dostonxoja",
+    "code": "ABVSFFTA-HFR6YG",
+    "amount": 440000,
+    "created_at": "2026-12-16T13:47:49+00:00",
+    "scans": []
   }
 ]
