@@ -128,31 +128,6 @@ html[data-theme="light"] body::before {
   transform: scale(0.96);
 }
 
-/* ---------------------------------------------------------------- фон */
-.blob {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.55;
-  pointer-events: none;
-  will-change: transform;
-  z-index: 0;
-}
-
-@keyframes float-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(24px, -32px, 0) scale(1.08); }
-}
-@keyframes float-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-30px, 26px, 0) scale(0.95); }
-}
-
-.blob { will-change: transform; }
-
-.blob-a { animation: float-a 18s ease-in-out infinite; }
-.blob-b { animation: float-b 22s ease-in-out infinite; }
-
 /* ---------------------------------------------------------------- скелетоны */
 .skeleton {
   position: relative;
