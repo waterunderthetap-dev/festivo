@@ -6,6 +6,8 @@
  */
 import { useEffect, useState } from "react";
 
+import { hideLocally } from "../apiStatic";
+
 import { staticApi } from "../apiStatic";
 import { Button } from "../components/Button";
 import { ScreenHeader } from "../components/ScreenHeader";
@@ -368,6 +370,8 @@ export function AdminStatic() {
                         return;
                       }
                       setConfirmDel(null);
+                      hideLocally("events", event.id);
+                      setEvents((prev) => (prev ? prev.filter((item) => item.id !== event.id) : prev));
                       submit("event.delete", { id: event.id });
                     }}
                     className="press rounded-full bg-red-500/15 px-3 py-1.5 text-[13px] text-red-400"
@@ -422,6 +426,8 @@ export function AdminStatic() {
                         return;
                       }
                       setConfirmDel(null);
+                      hideLocally("venues", venue.id);
+                      setVenues((prev) => (prev ? prev.filter((item) => item.id !== venue.id) : prev));
                       submit("venue.delete", { id: venue.id });
                     }}
                     className="press rounded-full bg-red-500/15 px-3 py-1.5 text-[13px] text-red-400"

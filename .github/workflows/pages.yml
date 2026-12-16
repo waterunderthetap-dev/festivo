@@ -44,7 +44,7 @@ jobs:
       - name: Данные рядом с приложением
         run: |
           mkdir -p miniapp/dist/data
-          cp data/events.json data/venues.json data/settings.json miniapp/dist/data/
+          cp data/*.json miniapp/dist/data/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -17,6 +17,7 @@ import hashlib
 import hmac
 import json
 import os
+from datetime import datetime, timezone
 import re
 import sys
 import time
@@ -723,6 +724,35 @@ def handle_callback(bot: Bot, call: dict) -> None:
                     qty_label={"ru": "шт.", "uz": "dona", "uz_cyrl": "дона", "en": "pcs"}.get(buyer_lang, "шт."),
                     scan_hint={"ru": "Покажите QR на входе", "uz": "Kirishda QR-ni ko'rsating", "uz_cyrl": "Кириш жойида QR-ни кўрсатинг", "en": "Show the QR at the entrance"}.get(buyer_lang, ""),
                 )
+                # билет и его QR кладём в публичный репозиторий: тогда «Мои билеты»
+                # в приложении показывают покупку, сделанную в чате бота
+                if REPO.ready:
+                    try:
+                        qr_path = f"media/tickets/{code}.png"
+                        REPO.write_bytes(qr_path, png, f"Билет {code}")
+                        issued, _ = REPO.read_json("data/tickets.json")
+                        rows = issued if isinstance(issued, list) else []
+                        if not any(isinstance(row, dict) and row.get("code") == code for row in rows):
+                            types = event.get("ticket_types") or []
+                            rows.append({
+                                "code": code,
+                                "buyer": int(buyer_id),
+                                "buyer_name": str(buyer_name),
+                                "event_id": int(event_id),
+                                "event_title": pick(event.get("title"), "ru"),
+                                "starts_at": event.get("starts_at"),
+                                "venue_name": event.get("venue_name"),
+                                "address": event.get("address"),
+                                "cover_url": event.get("cover_url"),
+                                "type_title": pick((types[0] or {}).get("title"), "ru") if types else "",
+                                "qty": int(qty or 1),
+                                "status": "active",
+                                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                "qr_url": f"{WEBAPP_URL}/{qr_path}" if WEBAPP_URL else "",
+                            })
+                            REPO.write_json("data/tickets.json", rows, f"Билет {code}: покупка в чате")
+                    except Exception as exc:
+                        print(f"tickets file: {exc}", flush=True)
                 caption = t(buyer_lang, "ticket_cap").format(event=title, qty=qty, code=code)
                 sent = bot.send_photo(int(buyer_id), png, caption, ticket_keyboard(code, int(event_id), int(qty or 1)))
                 if not sent.get("ok"):

@@ -59,6 +59,21 @@ class Repo:
         raw = base64.b64decode(body.get("content", "")).decode("utf-8")
         return json.loads(raw or "null"), body.get("sha")
 
+    def write_bytes(self, path: str, blob: bytes, message: str) -> None:
+        """Положить картинку или другой бинарный файл (QR-билет) в репозиторий."""
+        _, sha = self.read_json(path)
+        payload: dict[str, object] = {
+            "message": message,
+            "content": base64.b64encode(blob).decode("ascii"),
+            "branch": self.branch,
+        }
+        if sha:
+            payload["sha"] = sha
+        response = self.client.put(f"{API}/repos/{self.slug}/contents/{path}", json=payload)
+        if response.status_code >= 400:
+            detail = response.json().get("message", "") if response.text else ""
+            raise GithubError(f"запись {path}: {response.status_code} {detail}".strip())
+
     def write_json(self, path: str, data: object, message: str) -> None:
         _, sha = self.read_json(path)
         payload: dict[str, object] = {

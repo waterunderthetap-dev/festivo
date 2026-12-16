@@ -81,6 +81,37 @@ function pick(dict: Dict | undefined, lang: Lang): string {
   return dict[lang] || dict.ru || dict.uz || dict.en || "";
 }
 
+
+/** Удалённые в админке id: прячем сразу, не дожидаясь коммита бота и пересборки Pages. */
+interface RemoteTicket {
+  code: string;
+  buyer: number;
+  event_id: number;
+  event_title?: string;
+  starts_at?: string | null;
+  venue_name?: string | null;
+  address?: string | null;
+  cover_url?: string | null;
+  type_title?: string;
+  qr_url?: string;
+  status?: string;
+}
+
+const HIDDEN_KEY = "zm_hidden";
+function readHidden(): { events: number[]; venues: number[] } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "{}") as { events?: number[]; venues?: number[] };
+    return { events: raw.events ?? [], venues: raw.venues ?? [] };
+  } catch {
+    return { events: [], venues: [] };
+  }
+}
+export function hideLocally(kind: "events" | "venues", id: number) {
+  const hidden = readHidden();
+  if (!hidden[kind].includes(id)) hidden[kind].push(id);
+  localStorage.setItem(HIDDEN_KEY, JSON.stringify(hidden));
+}
+
 async function loadJson<T>(name: string): Promise<T> {
   const response = await fetch(`${BASE}data/${name}.json`, { cache: "no-store" });
   if (!response.ok) throw new ApiError(`Не найден data/${name}.json`, "data");
@@ -286,7 +317,10 @@ export const staticApi = {
 
   async venues() {
     const [raw, events] = await Promise.all([loadJson<RawVenue[]>("venues"), loadJson<RawEvent[]>("events")]);
-    const items: Venue[] = raw.map((venue) => ({
+    const hiddenVenues = readHidden().venues;
+    const items: Venue[] = raw
+      .filter((venue) => !hiddenVenues.includes(venue.id))
+      .map((venue) => ({
       id: venue.id,
       name: venue.name,
       city: venue.city,
@@ -305,9 +339,10 @@ export const staticApi = {
 
   async events(params: { q?: string; category?: string; featured?: boolean } = {}) {
     const raw = await loadJson<RawEvent[]>("events");
+    const hiddenEvents = readHidden().events;
     const query = (params.q ?? "").trim().toLowerCase();
     const items = raw
-      .filter((event) => event.status === "published")
+      .filter((event) => event.status === "published" && !hiddenEvents.includes(event.id))
       .filter((event) => !params.category || params.category === "all" || event.category === params.category)
       .filter((event) => !params.featured || event.is_featured)
       .filter((event) => {
@@ -391,8 +426,34 @@ export const staticApi = {
   },
 
   async myTickets() {
-    const tickets: Ticket[] = readOrders().flatMap((order) => order.tickets);
-    return { items: tickets };
+    const local: Ticket[] = readOrders().flatMap((order) => order.tickets);
+    const buyer = meFromTelegram().id;
+    let remote: Ticket[] = [];
+    if (buyer) {
+      try {
+        const issued = await loadJson<RemoteTicket[]>("tickets");
+        remote = (Array.isArray(issued) ? issued : [])
+          .filter((row) => Number(row.buyer) === buyer)
+          .map((row, index) => ({
+            id: index + 1,
+            token: row.code,
+            status: (row.status as Ticket["status"]) ?? "active",
+            event_id: Number(row.event_id ?? 0),
+            event_title: row.event_title ?? "",
+            event_starts_at: row.starts_at ?? null,
+            venue_name: row.venue_name ?? null,
+            address: row.address ?? null,
+            cover_url: asset(row.cover_url ?? null),
+            ticket_type: row.type_title ?? "",
+            qr_url: row.qr_url ?? "",
+            used_at: null,
+          }));
+      } catch {
+        /* файла ещё нет — показываем только локальные билеты */
+      }
+    }
+    const seen = new Set(local.map((ticket) => ticket.token));
+    return { items: [...local, ...remote.filter((ticket) => !seen.has(ticket.token))] };
   },
 
   async checkSubscription(): Promise<Subscription> {

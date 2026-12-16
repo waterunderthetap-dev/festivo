@@ -34,6 +34,16 @@ export function Tickets() {
 
   useEffect(() => {
     void load();
+    // билет, купленный в чате бота, появляется сам — без перезапуска приложения
+    const id = window.setInterval(() => void load(), 20000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [load]);
 
   return (
