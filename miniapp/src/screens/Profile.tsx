@@ -14,7 +14,7 @@ import type { Lang, Order } from "../types";
 export function Profile() {
   const { me, t, lang, setLang, theme, setTheme, settings } = useStore();
   const { push } = useNav();
-  const ghMode = settings?.mode === "github";
+  const botMode = settings?.mode === "bot";
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
@@ -133,12 +133,11 @@ export function Profile() {
 
       <section className="glass mb-4 p-4">
         <p className="mb-2 text-[13px] uppercase tracking-wide text-[color:var(--muted)]">{t("profile.support")}</p>
-        {ghMode ? (
+        {botMode ? (
           <>
             <Button full onClick={() => settings?.bot_username && openBot(settings.bot_username, "support")}>
               {t("profile.openChat")}
             </Button>
-            <p className="mt-2 text-[12px] text-[color:var(--muted)]">{t("profile.ghMode")}</p>
           </>
         ) : (
           <>
@@ -210,7 +209,7 @@ export function Profile() {
             <span>{t("profile.scanner")}</span>
             <span className="text-[color:var(--muted)]">▣</span>
           </button>
-          {me?.is_admin && !ghMode && (
+          {me?.is_admin && (
             <button
               onClick={() => push({ name: "admin" })}
               className="glass press flex w-full items-center justify-between p-4 text-[15px]"

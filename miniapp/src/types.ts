@@ -28,7 +28,7 @@ export interface BrandSettings {
   telegram_group_url: string | null;
   telegram_channel_url: string | null;
   subscription_gate: boolean;
-  mode?: "server" | "github";
+  mode?: "server" | "github" | "bot";
   bot_username?: string | null;
   about_text: Record<string, string>;
   creator: {

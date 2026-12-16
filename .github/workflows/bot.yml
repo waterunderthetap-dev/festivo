@@ -7,6 +7,9 @@ on:
     - cron: "0 */5 * * *"   # каждые 5 часов; job держится 5ч20м, поэтому шва почти нет
   workflow_dispatch:
 
+permissions:
+  contents: write   # админка Mini App сохраняет правки в data/*.json
+
 concurrency:
   group: bot
   cancel-in-progress: false
@@ -34,5 +37,7 @@ jobs:
           WEBAPP_URL: ${{ vars.WEBAPP_URL }}
           CHANNELS: ${{ vars.CHANNELS }}
           GROUP_URL: ${{ vars.GROUP_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           RUN_SECONDS: "18600"   # 5ч10м: выходим сами, до жёсткого таймаута job
         run: python bot/gh/runner.py

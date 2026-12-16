@@ -5,6 +5,7 @@ import { AdminBroadcast } from "./admin/AdminBroadcast";
 import { AdminEventEdit } from "./admin/AdminEventEdit";
 import { AdminEvents } from "./admin/AdminEvents";
 import { AdminHome } from "./admin/AdminHome";
+import { AdminStatic } from "./admin/AdminStatic";
 import { AdminLogs } from "./admin/AdminLogs";
 import { AdminOrders } from "./admin/AdminOrders";
 import { AdminPromos } from "./admin/AdminPromos";
@@ -28,6 +29,8 @@ import { Scan } from "./screens/Scan";
 import { TicketScreen } from "./screens/TicketScreen";
 import { Tickets } from "./screens/Tickets";
 import { tg } from "./tg";
+
+const STATIC_MODE = (import.meta.env.VITE_DATA_MODE as string | undefined) === "static";
 
 export function App() {
   const { tab, stack, push, setTab } = useNav();
@@ -158,7 +161,7 @@ export function App() {
         case "about":
           return <About />;
         case "admin":
-          return <AdminHome />;
+          return STATIC_MODE ? <AdminStatic /> : <AdminHome />;
         case "adminEvents":
           return <AdminEvents />;
         case "adminEvent":

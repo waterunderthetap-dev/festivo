@@ -35,6 +35,10 @@
   "card_number": "8600 0000 0000 0000",
   "card_holder": "FESTIVO MCHJ",
   "terms_url": null,
-  "mode": "github",
-  "bot_username": "zalatie_bot"
+  "mode": "bot",
+  "bot_username": "zalatie_bot",
+  "admin_ids": [
+    8396883978,
+    7958147563
+  ]
 }

@@ -84,6 +84,18 @@ export function shareUrl(url: string, text: string): void {
 }
 
 /** Открыть чат бота с параметром (оформление заказа, поддержка). */
+/** Отправить данные в бота (Telegram закроет приложение и доставит web_app_data). */
+export function sendData(payload: string): boolean {
+  const app = tg as unknown as { sendData?: (data: string) => void } | undefined;
+  if (!app?.sendData) return false;
+  try {
+    app.sendData(payload);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function openBot(username: string, payload?: string): void {
   const base = `https://t.me/${username.replace(/^@/, "")}`;
   const url = payload ? `${base}?start=${encodeURIComponent(payload)}` : base;

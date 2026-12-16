@@ -123,20 +123,29 @@ function toEvent(raw: RawEvent, lang: Lang): EventItem {
   };
 }
 
-function meFromTelegram(): Me {
+/** Telegram ID владельца/админа из data/settings.json (список публичный, права проверяет бот). */
+export function adminIds(settings: Record<string, unknown> | null): number[] {
+  const raw = (settings?.admin_ids ?? []) as unknown;
+  const list = Array.isArray(raw) ? raw : [];
+  return list.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
+}
+
+function meFromTelegram(settings: Record<string, unknown> | null = null): Me {
   const user = tg?.initDataUnsafe?.user;
   // локальный предпросмотр в браузере: имя из переменных сборки
   const previewName = (import.meta.env.VITE_DEV_NAME as string | undefined) ?? null;
   const previewHandle = (import.meta.env.VITE_DEV_HANDLE as string | undefined) ?? null;
+  const id = user?.id ?? Number((import.meta.env.VITE_DEV_ID as string | undefined) ?? 0);
+  const isAdmin = id > 0 && adminIds(settings).includes(id);
   return {
-    id: user?.id ?? 0,
+    id,
     username: user?.username ?? previewHandle,
     first_name: user?.first_name ?? previewName,
     last_name: null,
     language: currentLang,
-    role: "user",
-    is_admin: false,
-    is_staff: false,
+    role: isAdmin ? "owner" : "user",
+    is_admin: isAdmin,
+    is_staff: isAdmin,
     avatar: null,
   };
 }
@@ -175,9 +184,9 @@ export const staticApi = {
       loadJson<RawEvent[]>("events"),
     ]);
     const subscription: Subscription = { required: false, all_joined: true, unverified: false, channels: [] };
-    const merged: Record<string, unknown> = { ...settings, mode: "github", enabled_providers: ["manual"] };
+    const merged: Record<string, unknown> = { ...settings, mode: "bot", enabled_providers: ["manual"] };
     return {
-      me: meFromTelegram(),
+      me: meFromTelegram(settings),
       settings: merged,
       providers: ["manual"],
       subscription,
@@ -299,6 +308,19 @@ export const staticApi = {
   async checkSubscription(): Promise<Subscription> {
     // подписку проверяет бот перед показом кнопки Mini App
     return { required: false, all_joined: true, unverified: false, channels: [] };
+  },
+
+  // ---- админка: читаем файлы как есть, включая скрытые и черновики
+  async adminEvents() {
+    return loadJson<RawEvent[]>("events");
+  },
+
+  async adminVenues() {
+    return loadJson<RawVenue[]>("venues");
+  },
+
+  async adminSettings() {
+    return loadJson<Record<string, unknown>>("settings");
   },
 
   async support(): Promise<{ ok: boolean }> {

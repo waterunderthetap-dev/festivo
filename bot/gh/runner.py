@@ -26,8 +26,14 @@ from typing import Any
 
 import httpx
 
-API = "https://api.telegram.org/bot{token}/{method}"
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from bot.gh import data_store  # noqa: E402
+from bot.gh.github_api import GithubError, Repo  # noqa: E402
+
+API = "https://api.telegram.org/bot{token}/{method}"
 DATA = Path(os.getenv("DATA_DIR") or ROOT / "data")
 LANGS = ("ru", "uz", "en")
 
@@ -37,6 +43,9 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = (os.getenv("WEBAPP_URL") or "").rstrip("/")
 TICKET_SECRET = os.getenv("TICKET_SECRET") or "festivo-github-secret"
 CHANNELS: list[dict] = json.loads(os.getenv("CHANNELS") or "[]")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "")
+REPO = Repo(GITHUB_TOKEN, GITHUB_REPOSITORY)
 OWNERS = {int(x) for x in re.findall(r"\d+", os.getenv("OWNER_IDS", ""))}
 ADMINS = {int(x) for x in re.findall(r"\d+", os.getenv("ADMIN_IDS", ""))}
 GROUP_URL = os.getenv("GROUP_URL", "")
@@ -423,6 +432,16 @@ def handle_message(bot: Bot, message: dict) -> None:
     if text.startswith("/help"):
         bot.send(chat_id, t(lang, "help"))
         return
+    if text.startswith("/admin"):
+        if user.get("id") not in (OWNERS | ADMINS):
+            bot.send(chat_id, "Нет доступа к админке.")
+            return
+        url = f"{WEBAPP_URL}/?tab=admin" if WEBAPP_URL else ""
+        if not url.startswith("https://"):
+            bot.send(chat_id, "Приложение ещё не подключено.")
+            return
+        bot.send(chat_id, "Админка Festivo 👇", {"inline_keyboard": [[{"text": "Открыть админку", "web_app": {"url": url}}]]})
+        return
     if text.startswith("/check"):
         code = text.split(maxsplit=1)[1] if len(text.split()) > 1 else ""
         order_id = verify_ticket_code(code)
@@ -441,8 +460,65 @@ def handle_message(bot: Bot, message: dict) -> None:
         bot.send(admin, t(lang, "support").format(user=sender, text=text))
 
 
+def handle_admin_data(bot: Bot, message: dict) -> None:
+    """Кнопка «Сохранить» в админке Mini App: правка data/*.json через бота."""
+    chat_id = message["chat"]["id"]
+    user = message.get("from") or {}
+    if user.get("id") not in (OWNERS | ADMINS):
+        bot.send(chat_id, "Нет доступа к админке.")
+        return
+
+    raw = (message.get("web_app_data") or {}).get("data") or ""
+    try:
+        payload = json.loads(raw)
+    except Exception:
+        bot.send(chat_id, "Не понял данные из приложения.")
+        return
+    if not isinstance(payload, dict) or not payload.get("op"):
+        bot.send(chat_id, "Пустой запрос из приложения.")
+        return
+
+    if not REPO.ready:
+        bot.send(chat_id, "Сохранение не настроено: нет доступа к репозиторию.")
+        return
+
+    try:
+        events, _ = REPO.read_json("data/events.json")
+        venues, _ = REPO.read_json("data/venues.json")
+        settings, _ = REPO.read_json("data/settings.json")
+        result = data_store.apply_op(
+            str(payload.get("op")),
+            payload,
+            events or [],
+            venues or [],
+            settings or {},
+        )
+        if payload["op"].startswith("settings"):
+            REPO.write_json("data/settings.json", result["settings"], "Админка: настройки")
+        elif payload["op"].startswith("event"):
+            REPO.write_json("data/events.json", result["events"], "Админка: события")
+        else:
+            REPO.write_json("data/venues.json", result["venues"], "Админка: локации")
+    except data_store.PatchError as exc:
+        bot.send(chat_id, f"Не сохранил: {exc}")
+        return
+    except GithubError as exc:
+        print(f"repo: {exc}", flush=True)
+        bot.send(chat_id, "Не сохранил: репозиторий недоступен. Попробуйте ещё раз.")
+        return
+    except Exception as exc:
+        print(f"admin data: {exc}", flush=True)
+        bot.send(chat_id, "Не сохранил: внутренняя ошибка.")
+        return
+
+    bot.send(chat_id, f"✅ {result['message']}\n\nПриложение обновится через минуту.")
+
+
 def handle_update(bot: Bot, update: dict) -> None:
     if "message" in update:
+        if (update["message"].get("web_app_data") or {}).get("data"):
+            handle_admin_data(bot, update["message"])
+            return
         handle_message(bot, update["message"])
     elif "callback_query" in update:
         handle_callback(bot, update["callback_query"])

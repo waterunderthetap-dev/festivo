@@ -33,7 +33,7 @@ export function Checkout({ eventId, items }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receiptSent, setReceiptSent] = useState(false);
-  const ghMode = settings?.mode === "github";
+  const botMode = settings?.mode === "bot";
   const [copied, setCopied] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -240,7 +240,7 @@ export function Checkout({ eventId, items }: Props) {
                 }}
               />
               <div className="mt-3">
-                {ghMode ? (
+                {botMode ? (
                   <Button
                     full
                     onClick={() => settings?.bot_username && openBot(settings.bot_username, orderPayload(eventId, items))}
@@ -253,7 +253,7 @@ export function Checkout({ eventId, items }: Props) {
                   </Button>
                 )}
               </div>
-              {ghMode && (
+              {botMode && (
                 <p className="mt-2 text-[12px] leading-relaxed text-[color:var(--muted)]">{t("checkout.ghHint")}</p>
               )}
             </>
