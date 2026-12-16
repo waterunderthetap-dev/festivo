@@ -10,9 +10,9 @@
       "en": "Navruz Fest 2027"
     },
     "description": {
-      "ru": "Главный весенний праздник страны под открытым небом: живая музыка, национальная кухня, ярмарка мастеров и вечерний салют. Приходите всей семьёй и встречайте Навруз вместе с тысячами гостей.",
-      "uz": "Mamlakatning eng katta bahor bayrami ochiq osmon ostida: jonli musiqa, milliy taomlar, hunarmandlar yarmarkasi va kechki salyut. Oilangiz bilan keling, Navro'zni minglab mehmonlar bilan birga kutib oling.",
-      "uz_cyrl": "Мамлакатнинг энг катта баҳор байрами очиқ осмон остида: жонли мусиқа, миллий таомлар, ҳунармандлар ярмаркаси ва кечки салют. Оилангиз билан келинг, Наврўзни минглаб меҳмонлар билан бирга кутиб олинг.",
+      "ru": "Главный весенний праздник страны под открытым небом: живая музыка, национальная кухня, ремесленные ряды и детская зона. Навруз Фест 2027 — это большая сцена, где весь день сменяются артисты, огромный дастархан с пловом и самсой, ярмарка ремесленников и вечерний концерт под открытым небом. Вход по QR-билету, дети до 7 лет — бесплатно.",
+      "uz": "Mamlakatning eng katta bahor bayrami ochiq osmon ostida: jonli musiqa, milliy taomlar, hunarmandlar rastalari va bolalar maydoni. Navro'z Fest 2027 — kun bo'yi artistlar almashadigan katta sahna, palov va somsa bilan katta dasturxon, hunarmandlar yarmarkasi va kechki ochiq osmon ostidagi konsert. Kirish QR-chipta bilan, 7 yoshgacha bolalar bepul.",
+      "uz_cyrl": "Мамлакатнинг энг катта баҳор байрами очиқ осмон остида: жонли мусиқа, миллий таомлар, ҳунармандлар расталари ва болалар майдони. Наврўз Фест 2027 — кун бўйи артистлар алмашадиган катта саҳна, палов ва сомса билан катта дастурхон, ҳунармандлар ярмаркаси ва кечки очиқ осмон остидаги концерт. Кириш QR-чипта билан, 7 ёшгача болалар бепул.",
       "en": "The country's biggest spring celebration under the open sky: live music, national cuisine, a craftsmen fair and an evening firework show. Bring the whole family."
     },
     "program": {
@@ -74,7 +74,7 @@
       }
     ],
     "tips": {
-      "ru": "Вход с 13:00 · Дети до 6 лет бесплатно · Возьмите документ и тёплую одежду на вечер",
+      "ru": "Вход с 13:00 · Дети до 7 лет бесплатно · Возьмите документ и тёплую одежду на вечер",
       "uz": "Kirish 13:00 dan · 6 yoshgacha bolalar bepul · Hujjat va kechga issiq kiyim oling",
       "uz_cyrl": "Кириш 13:00 дан · 6 ёшгача болалар бепул · Ҳужжат ва кечга иссиқ кийим олинг",
       "en": "Doors 13:00 · Kids under 6 free · Bring an ID and warm clothes for the evening"
@@ -97,9 +97,9 @@
       "en": "Silk Road Jazz"
     },
     "description": {
-      "ru": "Вечер живого джаза в сердце Самарканда: музыканты со всего Шёлкового пути, восточные мотивы и импровизации на фоне древней архитектуры. Камерная атмосфера и звук высшего качества.",
-      "uz": "Samarqand qalbida jonli jaz oqshomi: Ipak yo'lining turli burchaklaridan kelgan musiqachilar, sharqona ohanglar va qadimiy me'morchilik fonidagi improvizatsiyalar.",
-      "uz_cyrl": "Самарқанд қалбида жонли жаз оқшоми: Ипак йўлининг турли бурчакларидан келган мусиқачилар, шарқона оҳанглар ва қадимий меъморчилик фонидаги импровизациялар.",
+      "ru": "Джазовый вечер в Самарканде: квартет с саксофоном, контрабасом и роялем, две части по 45 минут и антракт с чаем и сладостями. Silk Road Jazz — камерная сцена на 300 мест прямо у Регистана: слышно каждый инструмент, а после концерта музыканты выходят к гостям. Дресс-код — smart casual.",
+      "uz": "Samarqandda jaz oqshomi: saksofon, kontrabas va royalli kvartet, har biri 45 daqiqadan ikki qism va choy-shirinliklar bilan tanaffus. Silk Road Jazz — Registon yonidagi 300 o'rinli kamera sahna: har bir asbob eshitiladi, konsertdan keyin musiqachilar mehmonlar oldiga chiqadi. Dress-code — smart casual.",
+      "uz_cyrl": "Самарқандда жаз оқшоми: саксофон, контрабас ва роялли квартет, ҳар бири 45 дақиқадан икки қисм ва чой-ширинликлар билан танаффус. Silk Road Jazz — Регистон ёнидаги 300 ўринли камера саҳна: ҳар бир асбоб эшитилади, концертдан кейин мусиқачилар меҳмонлар олдига чиқади. Дресс-код — smart casual.",
       "en": "An evening of live jazz in the heart of Samarkand: musicians from across the Silk Road, oriental motifs and improvisation against ancient architecture."
     },
     "program": {
@@ -184,9 +184,9 @@
       "en": "Tech Night Tashkent"
     },
     "description": {
-      "ru": "Ночная конференция для тех, кто строит будущее: доклады основателей и инженеров, живые демо стартапов, нетворкинг и афтерпати. Разговоры об ИИ, продуктах и деньгах без воды.",
-      "uz": "Kelajakni qurayotganlar uchun tungi konferensiya: asoschilar va muhandislar ma'ruzalari, startaplar jonli demosi, networking va afterparty. Sun'iy intellekt, mahsulot va pul haqida ortiqcha gapsiz.",
-      "uz_cyrl": "Келажакни қураётганлар учун тунги конференция: асосчилар ва муҳандислар маърузалари, стартаплар жонли демоси, нетворкинг ва афтерпати. Сунъий интеллект, маҳсулот ва пул ҳақида ортиқча гапсиз.",
+      "ru": "Вечер технологий: три доклада о продуктах, живой разбор кейсов и нетворкинг с пиццей. Tech Night Tashkent собирает разработчиков, дизайнеров и основателей стартапов: короткие 20-минутные доклады без воды, стенды команд, зона интервью и быстрые знакомства. Приходите с ноутбуком — будет практическая часть.",
+      "uz": "Texnologiyalar oqshomi: mahsulotlar haqida uchta ma'ruza, keyslarni jonli tahlil qilish va pitsa bilan networking. Tech Night Tashkent dasturchilar, dizaynerlar va startap asoschilarini yig'adi: suvsiz 20 daqiqalik ma'ruzalar, jamoalar stendlari, intervyu zonasi va tez tanishuvlar. Noutbuk bilan keling — amaliy qism bo'ladi.",
+      "uz_cyrl": "Технологиялар оқшоми: маҳсулотлар ҳақида учта маъруза, кейсларни жонли таҳлил қилиш ва пицца билан networking. Tech Night Tashkent дастурчилар, дизайнерлар ва стартап асосчиларини йиғади: сувсиз 20 дақиқалик маърузалар, жамоалар стендлари, интервью зонаси ва тез танишувлар. Ноутбук билан келинг — амалий қисм бўлади.",
       "en": "A night conference for people building the future: talks by founders and engineers, live startup demos, networking and an after-party. AI, product and money, no fluff."
     },
     "program": {
