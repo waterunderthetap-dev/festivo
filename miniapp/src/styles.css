@@ -95,7 +95,6 @@ html[data-theme="light"] body::before {
 
 /* ---------------------------------------------------------------- стекло */
 .glass {
-  position: relative;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
@@ -106,8 +105,16 @@ html[data-theme="light"] body::before {
   contain: layout paint style;
 }
 
+/* Блик и вложенные слои требуют своего позиционирования,
+   но fixed/absolute из разметки важнее: шторка должна стоять поверх экрана. */
+:where(.glass):not(.fixed):not(.absolute) {
+  position: relative;
+}
+
 .glass-strong {
   background: var(--glass-strong);
+  /* у шторки нет обрезки: длинный список событий виден целиком */
+  contain: none;
 }
 
 /* Мягкий блик: статичный, не пересчитывается при скролле */

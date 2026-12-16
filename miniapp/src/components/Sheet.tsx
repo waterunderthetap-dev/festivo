@@ -1,5 +1,5 @@
-/** Нижняя шторка: тянется пальцем, закрывается свайпом вниз. */
-import { AnimatePresence, motion } from "framer-motion";
+/** Нижняя шторка: содержимое прокручивается до конца, закрывается свайпом за ручку. */
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
 }
 
 export function Sheet({ open, onClose, children, title }: Props) {
+  const dragControls = useDragControls();
+
   return (
     <AnimatePresence>
       {open && (
@@ -27,16 +29,30 @@ export function Sheet({ open, onClose, children, title }: Props) {
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
             drag="y"
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.45 }}
+            dragElastic={{ top: 0, bottom: 0.5 }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 120 || info.velocity.y > 700) onClose();
             }}
-            className="glass glass-strong fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[36px] px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3"
+            className="glass glass-strong fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[36px]"
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-pill bg-[color:var(--muted)]/40" />
-            {title && <h2 className="mb-4 text-[22px] font-semibold tracking-tight">{title}</h2>}
-            {children}
+            {/* Тянется только ручка: содержимое ниже прокручивается пальцем */}
+            <div
+              className="shrink-0 touch-none px-5 pt-3"
+              onPointerDown={(event) => dragControls.start(event)}
+            >
+              <div className="mx-auto h-1.5 w-10 rounded-pill bg-[color:var(--muted)]/40" />
+              {title && <h2 className="mb-3 mt-3 text-[22px] font-semibold tracking-tight">{title}</h2>}
+            </div>
+
+            <div
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(28px,env(safe-area-inset-bottom))]"
+              style={{ WebkitOverflowScrolling: "touch" }}
+            >
+              {children}
+            </div>
           </motion.div>
         </>
       )}

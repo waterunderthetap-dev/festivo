@@ -70,3 +70,39 @@ def test_ticket_image_is_a_valid_png():
 def test_ticket_image_survives_missing_cover():
     png = ticket_image.render(title="T", date_text="d", place="p", qty=1, buyer="b", code="C-1", cover="img/missing.webp")
     assert png[:4] == b"\x89PNG"
+
+
+def test_ticket_layout_bands_never_overlap():
+    """Текст, QR и подписи идут полосами сверху вниз: пересечений быть не может."""
+    plan = ticket_image.layout(
+        title="Очень длинное название фестиваля, которое не помещается в одну строку целиком",
+        date_text="21 марта 2027 · 14:00",
+        place="Humo Arena, Ташкент, Чиланзар, 1-й квартал, вход со стороны метро",
+        qty=3,
+        buyer="Достонхожа @ravshanov_dostonxoja",
+        code="ABVSFBJW-MG544M",
+        qty_label="шт.",
+        scan_hint="Покажите QR на входе",
+    )
+    bands = plan["bands"]
+    assert [name for name, _, _ in bands] == ["title", "date", "place", "perforation", "meta", "qr", "code", "hint"]
+    for (_, _, bottom), (next_name, next_top, _) in zip(bands, bands[1:]):
+        assert bottom <= next_top, f"полоса {next_name} наезжает на предыдущую"
+    assert bands[-1][2] <= plan["height"], "подпись вылезает за карточку"
+
+
+def test_rendered_ticket_height_matches_layout():
+    import io
+
+    from PIL import Image
+
+    plan = ticket_image.layout(
+        title="Навруз Фест 2027", date_text="21 марта 2027 · 14:00", place="Humo Arena",
+        qty=1, buyer="Достон", code="ABVSFBJW-W2X3ZC", qty_label="шт.", scan_hint="Покажите QR на входе",
+    )
+    png = ticket_image.render(
+        title="Навруз Фест 2027", date_text="21 марта 2027 · 14:00", place="Humo Arena",
+        qty=1, buyer="Достон", code="ABVSFBJW-W2X3ZC",
+    )
+    image = Image.open(io.BytesIO(png))
+    assert image.height == plan["height"]
