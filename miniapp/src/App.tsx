@@ -1,4 +1,4 @@
-import { AnimatePresence, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 import { AdminBroadcast } from "./admin/AdminBroadcast";
@@ -95,6 +95,12 @@ export function App() {
 
   // Заставка размонтируется сразу, без exit-анимации: fixed-оверлей не должен
   // задерживать приложение, если браузер не крутит анимации.
+  // Новый экран всегда открывается сверху. Хук стоит выше ранних return.
+  const screenKey = stack.length > 0 ? `${stack[stack.length - 1].name}-${stack.length}` : tab;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screenKey]);
+
   if (loading || !splashElapsed) {
     return (
       <>
@@ -136,6 +142,7 @@ export function App() {
   }
 
   const top = stack[stack.length - 1];
+
 
   const screen = (() => {
     if (top) {
@@ -185,14 +192,12 @@ export function App() {
   return (
     <>
       <Blobs />
-      <AnimatePresence mode="popLayout" initial={false}>
-        <main
-          key={key}
-          className={`page-enter mx-auto w-full max-w-[560px] md:max-w-[720px] ${reduce ? "reduce-motion" : ""}`}
-        >
-          {screen}
-        </main>
-      </AnimatePresence>
+      <main
+        key={key}
+        className={`page-enter mx-auto w-full max-w-[560px] md:max-w-[720px] ${reduce ? "reduce-motion" : ""}`}
+      >
+        {screen}
+      </main>
       <TabBar />
     </>
   );

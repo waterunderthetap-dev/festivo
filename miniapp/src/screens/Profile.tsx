@@ -43,7 +43,7 @@ export function Profile() {
   };
 
   return (
-    <div className="relative z-10 px-4 pb-28 pt-2">
+    <div className="safe-bottom relative z-10 px-4 pt-2">
       <header className="safe-top mb-5">
         <h1 className="title-large">{t("profile.title")}</h1>
       </header>

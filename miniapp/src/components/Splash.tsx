@@ -20,7 +20,7 @@ export function Splash() {
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
+          className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ background: `radial-gradient(circle, ${accent}66 0%, transparent 70%)` }}
         />
       </div>
@@ -36,7 +36,7 @@ export function Splash() {
         )}
         {!reduce && (
           <motion.span
-            className="absolute inset-y-0 w-1/2 bg-white/25 blur-md"
+            className="absolute inset-y-0 w-1/2 bg-white/20"
             initial={{ x: "-140%" }}
             animate={{ x: "240%" }}
             transition={{ duration: 1.4, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6 }}

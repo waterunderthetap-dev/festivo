@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api } from "../api";
@@ -20,13 +20,6 @@ export function Home() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-
-  // Крупный заголовок сжимается при скролле, как в iOS
-  const titleScale = useTransform(scrollY, [0, 90], [1, reduce ? 1 : 0.82]);
-  const titleOpacity = useTransform(scrollY, [0, 90], [1, reduce ? 1 : 0.92]);
-  const searchShadow = useTransform(scrollY, [0, 60], [0, reduce ? 0 : 1]);
-  const searchBoxShadow = useTransform(searchShadow, (value) => `0 18px 40px -30px rgba(0,0,0,${0.7 * value})`);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,7 +61,7 @@ export function Home() {
   const greetingName = (me?.first_name ?? "").trim().split(/\s+/)[0] ?? "";
 
   return (
-    <div className="relative z-10 px-4 pb-28 pt-2">
+    <div className="safe-bottom relative z-10 px-4 pt-2">
       <header className="safe-top mb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -79,9 +72,9 @@ export function Home() {
               {greetingName ? t("home.greetingNamed").replace("{name}", greetingName) : t("home.greeting")}
               {me?.username ? <span className="ml-1 opacity-70">@{me.username}</span> : null}
             </p>
-            <motion.h1 style={{ scale: titleScale, opacity: titleOpacity, originX: 0 }} className="title-large mt-1">
+            <h1 className="title-large mt-1">
               {t("home.title")}
-            </motion.h1>
+            </h1>
           </div>
           <button
             onClick={() => setTab("profile")}
@@ -97,8 +90,7 @@ export function Home() {
           </button>
         </div>
 
-        <motion.div
-          style={{ boxShadow: searchBoxShadow }}
+        <div
           className="glass mt-4 flex items-center gap-2 rounded-pill px-4 py-3"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none">
@@ -111,7 +103,7 @@ export function Home() {
             placeholder={t("home.searchPlaceholder")}
             className="w-full bg-transparent text-[15px] outline-none placeholder:text-[color:var(--muted)]"
           />
-        </motion.div>
+        </div>
       </header>
 
       {categories.length > 1 && (

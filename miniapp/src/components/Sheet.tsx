@@ -19,7 +19,7 @@ export function Sheet({ open, onClose, children, title }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-black/60"
           />
           <motion.div
             initial={{ y: "100%" }}
@@ -32,7 +32,7 @@ export function Sheet({ open, onClose, children, title }: Props) {
             onDragEnd={(_, info) => {
               if (info.offset.y > 120 || info.velocity.y > 700) onClose();
             }}
-            className="glass glass-strong fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto rounded-t-[36px] px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3"
+            className="glass glass-strong fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[36px] px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-pill bg-[color:var(--muted)]/40" />
             {title && <h2 className="mb-4 text-[22px] font-semibold tracking-tight">{title}</h2>}

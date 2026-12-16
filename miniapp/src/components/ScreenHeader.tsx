@@ -5,7 +5,7 @@ import { useNav } from "../nav";
 export function ScreenHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   const { pop } = useNav();
   return (
-    <div className="safe-top sticky top-0 z-30 -mx-4 mb-2 px-4 pb-2 backdrop-blur-xl">
+    <div style={{ background: "linear-gradient(to bottom, var(--bg) 70%, transparent)" }} className="safe-top sticky top-0 z-30 -mx-4 mb-2 px-4 pb-2">
       <div className="flex items-center gap-2">
         <motion.button
           whileTap={{ scale: 0.92 }}

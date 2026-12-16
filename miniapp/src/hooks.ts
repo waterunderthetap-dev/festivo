@@ -1,48 +1,9 @@
 /** Живые эффекты и форматирование. */
 import { useEffect, useState } from "react";
 
-/** Наклон телефона и скролл двигают блик на стекле (только transform, 60+ fps). */
-export function useLiquidSheen(): void {
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-
-    const apply = () => {
-      frame = 0;
-      const root = document.documentElement;
-      root.style.setProperty("--sheen-x", `${30 + x * 18}%`);
-      root.style.setProperty("--tilt-x", `${y * -4}deg`);
-      root.style.setProperty("--tilt-y", `${x * 4}deg`);
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
-
-    const onOrientation = (event: DeviceOrientationEvent) => {
-      x = Math.max(-1, Math.min(1, (event.gamma ?? 0) / 45));
-      y = Math.max(-1, Math.min(1, ((event.beta ?? 0) - 45) / 45));
-      schedule();
-    };
-
-    const onScroll = () => {
-      x = Math.max(-1, Math.min(1, window.scrollY / 600));
-      schedule();
-    };
-
-    window.addEventListener("deviceorientation", onOrientation);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("deviceorientation", onOrientation);
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-}
+/** Раньше блик следил за наклоном и скроллом и перерисовывал страницу на каждый
+ *  тик. Теперь он статичный: плавность важнее. Хук оставлен для совместимости. */
+export function useLiquidSheen(): void {}
 
 /** Обратный отсчёт до истечения резерва. */
 export function useCountdown(target: string | null): string {

@@ -40,7 +40,7 @@ export function Locations() {
   }, [active, events]);
 
   return (
-    <div className="pb-32">
+    <div className="safe-bottom">
       <header className="px-5 pt-4">
         <p className="text-[12px] uppercase tracking-[0.18em] text-[var(--muted)]">{t("loc.subtitle")}</p>
         <h1 className="mt-1 text-[32px] font-semibold leading-tight tracking-tight">{t("loc.title")}</h1>
@@ -73,7 +73,7 @@ export function Locations() {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               {venue.is_pinned && (
-                <span className="absolute left-3 top-3 rounded-full bg-white/18 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+                <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white">
                   ★ {t("loc.pinned")}
                 </span>
               )}
@@ -82,7 +82,7 @@ export function Locations() {
                   <p className="truncate text-[17px] font-semibold text-white">{venue.name}</p>
                   <p className="truncate text-[12px] text-white/75">{venue.address || venue.city || ""}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+                <span className="shrink-0 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white">
                   {venue.events_count} {t("loc.events")}
                 </span>
               </div>

@@ -19,7 +19,7 @@ export function About() {
   ].filter((item) => Boolean(item.url));
 
   return (
-    <div className="pb-32">
+    <div className="safe-bottom">
       <ScreenHeader title={t("about.title")} />
 
       {creator?.name && (

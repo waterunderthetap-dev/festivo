@@ -18,12 +18,13 @@ html[data-theme="dark"] {
   --bg-2: #0d0d13;
   --text: #f5f5f7;
   --muted: #9a9aa4;
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass-strong: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-hi: rgba(255, 255, 255, 0.22);
-  --shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.9);
-  --field: rgba(255, 255, 255, 0.05);
+  --glass: #15151d;
+  --glass-strong: #1c1c26;
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-hi: rgba(255, 255, 255, 0.12);
+  --shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.85);
+  --field: #1a1a23;
+  --bar: rgba(22, 22, 30, 0.94);
 }
 
 html[data-theme="light"] {
@@ -31,22 +32,30 @@ html[data-theme="light"] {
   --bg-2: #ffffff;
   --text: #08080d;
   --muted: #5f6068;
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: rgba(12, 12, 30, 0.07);
   --glass-hi: rgba(255, 255, 255, 1);
-  --shadow: 0 22px 50px -26px rgba(20, 22, 44, 0.42);
-  --field: rgba(12, 12, 26, 0.06);
+  --shadow: 0 10px 26px -16px rgba(20, 22, 44, 0.35);
+  --field: #eef0f6;
+  --bar: rgba(255, 255, 255, 0.95);
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
+html {
+  height: 100%;
+  /* инерционный скролл и без «резинки», которая сбивает Telegram */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -55,7 +64,33 @@ body {
   color: var(--text);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
+  /* страница скроллится целиком: без вложенных скролл-контейнеров */
+  overflow-x: hidden;
+}
+
+/* Статичный фон одним слоем: градиенты вместо анимированных blur-пятен.
+   Ноль перерисовок при скролле, цвет глубокий, без мыла. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 38% at 12% -4%, rgba(10, 132, 255, 0.22), transparent 70%),
+    radial-gradient(60% 34% at 100% 22%, rgba(255, 59, 127, 0.12), transparent 70%),
+    radial-gradient(70% 36% at 30% 104%, rgba(94, 92, 230, 0.16), transparent 70%),
+    var(--bg);
+  transform: translateZ(0);
+}
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(70% 38% at 12% -4%, rgba(10, 132, 255, 0.16), transparent 70%),
+    radial-gradient(60% 34% at 100% 22%, rgba(255, 59, 127, 0.08), transparent 70%),
+    var(--bg);
 }
 
 /* ---------------------------------------------------------------- стекло */
@@ -65,37 +100,29 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  /* Прогрессивный squircle: в Safari 17+/Chrome 139+ углы «яблочные» */
+  /* «яблочные» углы в Safari 17+/Chrome 139+ */
   corner-shape: squircle;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease;
+  /* карточка перерисовывается независимо от остальной страницы */
+  contain: layout paint style;
 }
 
 .glass-strong {
   background: var(--glass-strong);
 }
 
-/* Живой блик: реагирует на наклон телефона и скролл */
+/* Мягкий блик: статичный, не пересчитывается при скролле */
 .sheen::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.16) 45%,
-    transparent 62%
-  );
-  transform: translateX(var(--sheen-x));
-  opacity: 0.9;
-  transition: transform 0.5s ease-out;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.07) 48%, transparent 66%);
 }
 
 .press {
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+  touch-action: manipulation;
 }
 .press:active {
   transform: scale(0.96);
@@ -154,7 +181,7 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-.safe-bottom { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.safe-bottom { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
 .safe-top { padding-top: calc(8px + env(safe-area-inset-top)); }
 
 .title-large {
@@ -174,7 +201,6 @@ body {
   white-space: nowrap;
   border: 1px solid var(--glass-border);
   background: var(--glass);
-  backdrop-filter: blur(14px);
 }
 
 .field {
@@ -255,3 +281,29 @@ body {
     animation: none;
   }
 }
+
+
+/* ------------------------------------------------------------ читаемость */
+.text-muted, .text-\[color\:var\(--muted\)\] { color: var(--muted); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Нижняя панель: плотная, без blur. Читается на любом фоне */
+.tabbar {
+  background: var(--bar);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--glass-hi);
+}
+
+/* Фиксированная кнопка действия внизу экрана */
+.action-bar {
+  background: linear-gradient(to top, var(--bg) 55%, transparent);
+  padding-top: 28px;
+}
+
+/* Скролл-подсказка для горизонтальных лент */
+.snap-row { scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; }
+.snap-row > * { scroll-snap-align: start; }
+
+/* Страница не должна «прыгать» при появлении экрана */
+main { min-height: 100vh; min-height: 100dvh; }

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 
 import { api } from "../api";
@@ -21,10 +21,6 @@ export function EventScreen({ id }: Props) {
   const [event, setEvent] = useState<EventItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Record<number, number>>({});
-  const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const coverY = useTransform(scrollY, [0, 300], [0, reduce ? 0 : 60]);
-  const coverScale = useTransform(scrollY, [0, 300], [1, reduce ? 1 : 1.12]);
 
   useEffect(() => {
     let alive = true;
@@ -91,7 +87,6 @@ export function EventScreen({ id }: Props) {
 
       <motion.div
         layoutId={`cover-${event.id}`}
-        style={{ y: coverY, scale: coverScale }}
         className="relative h-72 w-full overflow-hidden rounded-b-[36px] bg-black/30"
       >
         {event.video_url ? (
@@ -254,7 +249,7 @@ export function EventScreen({ id }: Props) {
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
+      <div className="action-bar fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
         <div className="glass glass-strong flex items-center gap-3 rounded-pill p-2 pl-5">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] uppercase tracking-wide text-[color:var(--muted)]">{t("checkout.total")}</p>

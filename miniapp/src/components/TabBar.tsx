@@ -25,7 +25,7 @@ export function TabBar() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
-      <div className="glass glass-strong flex w-full max-w-md items-center gap-1 rounded-pill p-1.5">
+      <div className="tabbar flex w-full max-w-md items-center gap-1 rounded-pill p-1.5">
         {items.map((item) => {
           const active = tab === item.key;
           return (

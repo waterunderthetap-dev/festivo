@@ -307,7 +307,7 @@ export function Checkout({ eventId, items }: Props) {
       </AnimatePresence>
 
       {!order && (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
+        <div className="action-bar fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
           <Button full loading={busy} onClick={() => void submit()}>
             {t("checkout.pay")} · {formatMoney(total, currency)}
           </Button>
