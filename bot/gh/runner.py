@@ -473,18 +473,35 @@ def run(max_seconds: int = 0) -> None:
     print(f"бот: @{me['result']['username']} · webapp: {WEBAPP_URL or '—'}", flush=True)
     setup(bot)
 
-    # offset=-1 забирает только новые апдейты: старые не дублируем после перезапуска
-    offset = -1
+    offset: int | None = None
+    first_poll = True
     started = time.time()
     while True:
         if max_seconds and time.time() - started > max_seconds:
             print("время вышло, выходим", flush=True)
             return
-        updates = bot.call("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "callback_query"]})
+        payload: dict[str, Any] = {"timeout": 50, "allowed_updates": ["message", "callback_query"]}
+        if offset is not None:
+            payload["offset"] = offset
+        updates = bot.call("getUpdates", payload)
         if not updates.get("ok"):
             time.sleep(5)
             continue
-        for update in updates.get("result", []):
+
+        batch = updates.get("result", [])
+        if first_poll and batch:
+            # пока бот лежал, человек мог нажать /start десять раз.
+            # Отвечаем один раз на чат — по последнему сообщению.
+            latest: dict[int, dict] = {}
+            for update in batch:
+                message = update.get("message") or (update.get("callback_query") or {}).get("message") or {}
+                chat_id = (message.get("chat") or {}).get("id")
+                latest[chat_id] = update
+            batch = sorted(latest.values(), key=lambda u: u["update_id"])
+            print(f"накопилось {len(updates.get('result', []))} апдейтов, отвечаю на {len(batch)}", flush=True)
+        first_poll = False
+
+        for update in batch:
             offset = update["update_id"] + 1
             try:
                 handle_update(bot, update)
