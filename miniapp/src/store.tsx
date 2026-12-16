@@ -18,6 +18,8 @@ interface Store {
   loading: boolean;
   error: string | null;
   subscription: Subscription | null;
+  /** растёт, когда данные на сайте обновились: экраны перечитывают каталог сами */
+  dataVersion: number;
   refreshSubscription: (next?: Subscription) => Promise<void>;
   t: (key: string) => string;
   setLang: (lang: Lang) => void;
@@ -28,7 +30,7 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 const FALLBACK_SETTINGS: BrandSettings = {
-  brand_name: "Festivo",
+  brand_name: "Золотая молодёжь",
   accent_color: "#0A84FF",
   logo_url: null,
   support_contact: "",
@@ -88,6 +90,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [dataVersion, setDataVersion] = useState(0);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -113,6 +116,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setApiLang(lang);
   }, [lang]);
+
+  // Каталог обновляется сам: раз в 30 секунд сравниваем события с сайтом.
+  // Правка в админке → коммит → Pages → здесь появляется без перезапуска.
+  useEffect(() => {
+    // только статический режим: в локальной версии каталог отдаёт API
+    if (import.meta.env.VITE_DATA_MODE !== "static") return;
+    const base = import.meta.env.BASE_URL ?? "/";
+    let stopped = false;
+    let seen = "";
+    const tick = async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const response = await fetch(`${base}data/events.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const text = await response.text();
+        if (stopped) return;
+        if (seen && text !== seen) {
+          setDataVersion((value) => value + 1);
+          void refresh();
+        }
+        seen = text;
+      } catch {
+        /* сеть пропала — просто попробуем на следующем тике */
+      }
+    };
+    void tick();
+    const id = window.setInterval(tick, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     applyTheme(theme, settings?.accent_color ?? "#0A84FF");
@@ -143,6 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       subscription,
+      dataVersion,
       refreshSubscription,
       t: makeT(lang),
       setLang,

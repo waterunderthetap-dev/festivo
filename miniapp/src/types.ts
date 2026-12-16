@@ -15,6 +15,7 @@ export interface Me {
 
 export interface BrandSettings {
   brand_name: string;
+  brand_name_uz?: string | null;
   accent_color: string;
   logo_url: string | null;
   support_contact: string;

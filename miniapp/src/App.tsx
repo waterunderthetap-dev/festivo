@@ -190,7 +190,8 @@ export function App() {
     return <Home />;
   })();
 
-  const key = top ? `${top.name}-${"id" in top ? top.id : ""}` : `tab-${tab}`;
+  const { dataVersion } = useStore();
+  const key = top ? `${top.name}-${"id" in top ? top.id : ""}-${dataVersion}` : `tab-${tab}-${dataVersion}`;
 
   return (
     <>

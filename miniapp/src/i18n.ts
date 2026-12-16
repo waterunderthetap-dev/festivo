@@ -269,10 +269,10 @@ const D: Record<string, [string, string, string, string]> = {
   "ad.noTelegram": [
     "Saqlash faqat Telegram ichida ishlaydi.",
     "Сақлаш фақат Telegram ичида ишлайди.",
-    "Сохранение работает только внутри Telegram.",
-    "Saving works only inside Telegram.",
+    "Откройте приложение из чата бота. Удалить можно и командой: /del ID",
+    "Saving works only inside Telegram. You can also delete with /del ID.",
   ],
-  "ad.sent": ["Botga yuborildi", "Ботга юборилди", "Отправлено боту", "Sent to the bot"],
+  "ad.sent": ["Botga yuborildi — tasdiq chatda keladi", "Ботга юборилди — тасдиқ чатда келади", "Отправлено боту, подтверждение придёт в чат", "Sent to the bot, confirmation comes in the chat"],
   "ad.noAccess": ["Ruxsat yo'q", "Рухсат йўқ", "Нет доступа", "No access"],
   "ad.deleteConfirm": ["O'chirilsinmi?", "Ўчирилсинми?", "Удалить безвозвратно?", "Delete permanently?"],
   "tabs.locations": ["Joylar", "Жойлар", "Локации", "Locations"],
@@ -340,6 +340,12 @@ export function translate(lang: Lang, key: string): string {
   if (!row) return key;
   const index = ORDER.indexOf(lang);
   return row[index >= 0 ? index : 0] || row[2] || key;
+}
+
+/** Название проекта: по-узбекски и по-русски звучит по-разному. */
+export function brandName(settings: { brand_name?: string | null; brand_name_uz?: string | null } | null, lang: string): string {
+  const uz = lang === "uz" || lang === "uz_cyrl";
+  return (uz ? settings?.brand_name_uz || settings?.brand_name : settings?.brand_name) || "Золотая молодёжь";
 }
 
 export function makeT(lang: Lang) {

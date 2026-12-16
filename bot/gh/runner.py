@@ -69,97 +69,139 @@ SUBSCRIPTION_GATE = os.getenv("SUBSCRIPTION_GATE", "true").lower() != "false"
 
 TEXTS: dict[str, dict[str, str]] = {
     "ru": {
-        "hello": "Привет, {name}!{handle} 👋\n\nЯ тебя помню — билеты приходят прямо в этот чат.",
-        "open": "Открыть Festivo",
+        "brand": "Золотая молодёжь",
+        "tagline": "Билеты на фестивали и концерты",
+        "hello": "<b>{brand}</b>\n<i>{tagline}</i>\n\nПривет, <b>{name}</b>!{handle}\n\n<blockquote>Выбираете событие в приложении, оплачиваете картой — QR-билет приходит сюда, в этот чат.</blockquote>{stats}",
+        "stats": "\n\n🎫 Сейчас в продаже: <b>{count}</b>",
+        "open": "🎟 Открыть приложение",
+        "channels": "📣 Наши каналы",
+        "channels_title": "<b>{brand}</b>\n\nПодпишитесь на каналы — там анонсы и розыгрыши билетов:",
         "group": "💬 Наша группа",
-        "sub_required": "Чтобы открыть приложение, подпишитесь на канал. Это одно нажатие и бесплатно.",
-        "sub_ok": "Готово! Теперь можно открыть приложение 👇",
-        "sub_not_yet": "Пока не вижу подписку. Подпишитесь и нажмите «Проверить» ещё раз.",
-        "check": "Проверить",
+        "sub_required": "<b>{brand}</b>\n<i>{tagline}</i>\n\nЧтобы открыть приложение, подпишитесь на наши каналы. Бесплатно и в один тап:",
+        "sub_ok": "✅ Подписка есть — добро пожаловать!",
+        "sub_not_yet": "Пока не вижу подписку. Подпишитесь и нажмите «Я подписался».",
+        "check": "✅ Я подписался",
+        "sub_each": "Подписаться",
         "no_group": "Ссылка на группу пока не настроена.",
-        "order_new": "Заказ #{id}\n\n{event}\n{qty} шт. · {total}\n\nПереведите сумму на карту:\n<code>{card}</code>\n{holder}\n\nПотом нажмите «Я оплатил».",
-        "paid_btn": "Я оплатил",
-        "paid_sent": "Спасибо! Передал оплату на проверку — билет придёт сюда же.",
-        "ticket": "🎟 <b>{event}</b>\n{qty} шт.\n\nКод билета:\n<code>{code}</code>\n\nПокажите QR на входе.",
-        "admin_new": "💰 Оплата заказа #{id}\n{event} · {qty} шт.\nПользователь: {user}",
-        "confirm": "Подтвердить",
-        "reject": "Отклонить",
+        "order_new": "<b>Заказ #{id}</b>\n\n<blockquote>{event}\n{qty} мест · <b>{total}</b></blockquote>\n\nПеревод на карту:\n<code>{card}</code>\n{holder}\n\nПосле оплаты нажмите кнопку — билет придёт сюда же.",
+        "paid_btn": "✅ Я оплатил",
+        "paid_sent": "Спасибо! Оплата на проверке — билет придёт в этот чат.",
+        "ticket": "🎟 <b>{event}</b>\n{qty} мест\n\nКод билета:\n<code>{code}</code>\n\nПокажите QR на входе.",
+        "admin_new": "💰 <b>Оплата заказа #{id}</b>\n\n<blockquote>{event}\n{qty} мест\nПользователь: {user}</blockquote>",
+        "confirm": "✅ Подтвердить",
+        "reject": "✖️ Отклонить",
         "confirmed": "Оплата подтверждена, билет отправлен.",
         "rejected": "Заказ отклонён.",
-        "checked_ok": "✅ Проход разрешён\n\n🎟 {event}\n👤 {buyer}\nПогашено: {took} · осталось мест: {left} из {qty}\nЗаказ #{id}",
-        "checked_peek": "ℹ️ Билет найден\n\n🎟 {event}\n👤 {buyer}\nВсего: {qty} · использовано: {used} · осталось: {left}\nЗаказ #{id}\n\nЧтобы пропустить, отправьте: /in {id}",
-        "checked_used": "⚠️ Билет уже использован\n\n🎟 {event}\n👤 {buyer}\nПогашены все места ({qty}). Заказ #{id}",
-        "checked_bad": "❌ Код не найден. Проверьте код или отправьте /check КОД",
+        "checked_ok": "✅ <b>Проход разрешён</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nПогашено: {took} · осталось: {left} из {qty}</blockquote>\nЗаказ <code>#{id}</code>",
+        "checked_peek": "ℹ️ <b>Билет найден</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nВсего: {qty} · использовано: {used} · осталось: {left}</blockquote>\nЗаказ <code>#{id}</code>\n\nЧтобы пропустить: <code>/in {id}</code>",
+        "checked_used": "⚠️ <b>Билет уже использован</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nВсе места погашены ({qty})</blockquote>\nЗаказ <code>#{id}</code>",
+        "checked_bad": "❌ Код не найден. Проверьте код или отправьте <code>/check КОД</code>",
         "checked_forged": "❌ Подпись не совпала: это не наш билет.",
-        "checked_noaccess": "Проверка билетов доступна только владельцу, админам и контролёрам.",
-        "checked_usage": "Отправьте код билета: /check ABVSFBJW-XXXXXX\nИли только номер заказа: /check ABVSFBJW",
-        "ticket_cap": "🎟 <b>{event}</b>\n{qty} шт. · код <code>{code}</code>",
-        "help": "/start — открыть Festivo\n/group — наша группа\n/myid — ваш Telegram ID\n\nНапишите вопрос — админ ответит здесь.",
-        "support": "✉️ Сообщение от {user}:\n\n{text}",
+        "checked_noaccess": "Проверка билетов доступна владельцу, админам и контролёрам.",
+        "checked_usage": "Отправьте код билета: <code>/check ABVSFBJW-XXXXXX</code>\nИли номер заказа: <code>/check ABVSFBJW</code>",
+        "ticket_cap": "🎟 <b>{event}</b>\n{qty} мест · код <code>{code}</code>",
+        "help": "<b>{brand}</b> — что я умею:\n\n/app — открыть приложение\n/channels — наши каналы\n/group — наша группа\n/myid — ваш Telegram ID\n\nВопрос — просто напишите здесь, админ ответит.",
+        "support": "✉️ <b>Сообщение от {user}</b>\n\n<blockquote>{text}</blockquote>",
         "support_ok": "Передал администратору, ответит здесь.",
         "event_gone": "Это событие больше не продаётся.",
+        "admin_events": "<b>События</b>\n\n{list}\n\nУдалить: <code>/del ID</code> · скрыть: <code>/hide ID</code> · опубликовать: <code>/publish ID</code>",
+        "admin_event_row": "{mark} <code>{id}</code> · {title}\n   {status} · {when}",
+        "del_ask": "Удалить событие «{title}»? Оно исчезнет из приложения.",
+        "del_yes": "🗑 Удалить",
+        "del_no": "Отмена",
+        "del_done": "🗑 Удалено: {title}",
+        "del_cancel": "Отменено, ничего не тронул.",
+        "admin_only": "Эта команда только для админов.",
     },
     "uz": {
-        "hello": "Salom, {name}!{handle} 👋\n\nSizni taniyman — chiptalar shu chatga keladi.",
-        "open": "Festivo'ni ochish",
+        "brand": "Oltin yoshlar",
+        "tagline": "Festival va konsertlarga chiptalar",
+        "hello": "<b>{brand}</b>\n<i>{tagline}</i>\n\nSalom, <b>{name}</b>!{handle}\n\n<blockquote>Ilovada tadbirni tanlaysiz, karta bilan to'laysiz — QR chipta shu chatga keladi.</blockquote>{stats}",
+        "stats": "\n\n🎫 Hozir sotuvda: <b>{count}</b>",
+        "open": "🎟 Ilovani ochish",
+        "channels": "📣 Kanallarimiz",
+        "channels_title": "<b>{brand}</b>\n\nKanallarga obuna bo'ling — e'lonlar va chipta o'yinlari:",
         "group": "💬 Bizning guruh",
-        "sub_required": "Ilovani ochish uchun kanalga obuna bo'ling. Bir marta va bepul.",
-        "sub_ok": "Tayyor! Endi ilovani ochish mumkin 👇",
-        "sub_not_yet": "Obunani ko'rmayapman. Obuna bo'lib, «Tekshirish»ni yana bosing.",
-        "check": "Tekshirish",
+        "sub_required": "<b>{brand}</b>\n<i>{tagline}</i>\n\nIlovani ochish uchun kanallarga obuna bo'ling. Bepul va bir bosishda:",
+        "sub_ok": "✅ Obuna bor — xush kelibsiz!",
+        "sub_not_yet": "Obunani ko'rmayapman. Obuna bo'lib, «Obuna bo'ldim»ni bosing.",
+        "check": "✅ Obuna bo'ldim",
+        "sub_each": "Obuna bo'lish",
         "no_group": "Guruh havolasi hali sozlanmagan.",
-        "order_new": "Buyurtma #{id}\n\n{event}\n{qty} dona · {total}\n\nSummani kartaga o'tkazing:\n<code>{card}</code>\n{holder}\n\nKeyin «To'ladim» tugmasini bosing.",
-        "paid_btn": "To'ladim",
-        "paid_sent": "Rahmat! To'lovni tekshirishga yubordim — chipta shu chatga keladi.",
+        "order_new": "<b>Buyurtma #{id}</b>\n\n<blockquote>{event}\n{qty} dona · <b>{total}</b></blockquote>\n\nKartaga o'tkazing:\n<code>{card}</code>\n{holder}\n\nTo'lovdan keyin tugmani bosing — chipta shu yerga keladi.",
+        "paid_btn": "✅ To'ladim",
+        "paid_sent": "Rahmat! To'lov tekshiruvda — chipta shu chatga keladi.",
         "ticket": "🎟 <b>{event}</b>\n{qty} dona\n\nChipta kodi:\n<code>{code}</code>\n\nKirishda QR-ni ko'rsating.",
-        "admin_new": "💰 #{id} to'lovi\n{event} · {qty} dona\nFoydalanuvchi: {user}",
-        "confirm": "Tasdiqlash",
-        "reject": "Rad etish",
+        "admin_new": "💰 <b>#{id} to'lovi</b>\n\n<blockquote>{event}\n{qty} dona\nFoydalanuvchi: {user}</blockquote>",
+        "confirm": "✅ Tasdiqlash",
+        "reject": "✖️ Rad etish",
         "confirmed": "To'lov tasdiqlandi, chipta yuborildi.",
         "rejected": "Buyurtma rad etildi.",
-        "checked_ok": "✅ O'tish mumkin\n\n🎟 {event}\n👤 {buyer}\nBelgilandi: {took} · qolgan joy: {left} / {qty}\nBuyurtma #{id}",
-        "checked_peek": "ℹ️ Chipta topildi\n\n🎟 {event}\n👤 {buyer}\nJami: {qty} · ishlatilgan: {used} · qolgan: {left}\nBuyurtma #{id}\n\nO'tkazish uchun: /in {id}",
-        "checked_used": "⚠️ Chipta allaqachon ishlatilgan\n\n🎟 {event}\n👤 {buyer}\nBarcha joylar belgilangan ({qty}). Buyurtma #{id}",
-        "checked_bad": "❌ Kod topilmadi. Kodni tekshiring yoki /check KOD yuboring",
+        "checked_ok": "✅ <b>O'tish mumkin</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nBelgilandi: {took} · qolgan: {left} / {qty}</blockquote>\nBuyurtma <code>#{id}</code>",
+        "checked_peek": "ℹ️ <b>Chipta topildi</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nJami: {qty} · ishlatilgan: {used} · qolgan: {left}</blockquote>\nBuyurtma <code>#{id}</code>\n\nO'tkazish uchun: <code>/in {id}</code>",
+        "checked_used": "⚠️ <b>Chipta allaqachon ishlatilgan</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nBarcha joylar belgilangan ({qty})</blockquote>\nBuyurtma <code>#{id}</code>",
+        "checked_bad": "❌ Kod topilmadi. Kodni tekshiring yoki <code>/check KOD</code> yuboring",
         "checked_forged": "❌ Imzo mos kelmadi: bu bizning chipta emas.",
-        "checked_noaccess": "Chiptalarni tekshirish faqat egasi, adminlar va nazoratchilar uchun.",
-        "checked_usage": "Chipta kodini yuboring: /check ABVSFBJW-XXXXXX\nYoki faqat buyurtma raqami: /check ABVSFBJW",
+        "checked_noaccess": "Chiptalarni tekshirish egasi, adminlar va nazoratchilar uchun.",
+        "checked_usage": "Chipta kodini yuboring: <code>/check ABVSFBJW-XXXXXX</code>\nYoki buyurtma raqami: <code>/check ABVSFBJW</code>",
         "ticket_cap": "🎟 <b>{event}</b>\n{qty} dona · kod <code>{code}</code>",
-        "help": "/start — Festivo'ni ochish\n/group — bizning guruh\n/myid — Telegram ID\n\nSavolingizni yozing — administrator shu yerda javob beradi.",
-        "support": "✉️ {user} xabari:\n\n{text}",
+        "help": "<b>{brand}</b> — nimalar qila olaman:\n\n/app — ilovani ochish\n/channels — kanallarimiz\n/group — bizning guruh\n/myid — Telegram ID\n\nSavol bo'lsa — shu yerga yozing, admin javob beradi.",
+        "support": "✉️ <b>{user} xabari</b>\n\n<blockquote>{text}</blockquote>",
         "support_ok": "Administratorga yubordim, shu yerda javob beradi.",
         "event_gone": "Bu tadbir endi sotilmaydi.",
+        "admin_events": "<b>Tadbirlar</b>\n\n{list}\n\nO'chirish: <code>/del ID</code> · yashirish: <code>/hide ID</code> · chop etish: <code>/publish ID</code>",
+        "admin_event_row": "{mark} <code>{id}</code> · {title}\n   {status} · {when}",
+        "del_ask": "«{title}» tadbiri o'chirilsinmi? Ilovadan yo'qoladi.",
+        "del_yes": "🗑 O'chirish",
+        "del_no": "Bekor qilish",
+        "del_done": "🗑 O'chirildi: {title}",
+        "del_cancel": "Bekor qilindi, hech narsa o'zgarmadi.",
+        "admin_only": "Bu buyruq faqat adminlar uchun.",
     },
     "en": {
-        "hello": "Hi, {name}!{handle} 👋\n\nI remember you — tickets land in this chat.",
-        "open": "Open Festivo",
+        "brand": "Golden Youth",
+        "tagline": "Tickets to festivals and concerts",
+        "hello": "<b>{brand}</b>\n<i>{tagline}</i>\n\nHi, <b>{name}</b>!{handle}\n\n<blockquote>Pick an event in the app, pay by card — the QR ticket lands right here in this chat.</blockquote>{stats}",
+        "stats": "\n\n🎫 On sale now: <b>{count}</b>",
+        "open": "🎟 Open the app",
+        "channels": "📣 Our channels",
+        "channels_title": "<b>{brand}</b>\n\nSubscribe to our channels for announcements and ticket giveaways:",
         "group": "💬 Our group",
-        "sub_required": "Subscribe to the channel to open the app. One tap, free.",
-        "sub_ok": "Done! You can open the app now 👇",
-        "sub_not_yet": "I can't see the subscription yet. Subscribe and tap Check again.",
-        "check": "Check",
+        "sub_required": "<b>{brand}</b>\n<i>{tagline}</i>\n\nSubscribe to our channels to open the app. Free, one tap:",
+        "sub_ok": "✅ Subscription confirmed — welcome!",
+        "sub_not_yet": "I can't see the subscription yet. Subscribe and tap “I subscribed”.",
+        "check": "✅ I subscribed",
+        "sub_each": "Subscribe",
         "no_group": "Group link is not set yet.",
-        "order_new": "Order #{id}\n\n{event}\n{qty} pcs · {total}\n\nTransfer to the card:\n<code>{card}</code>\n{holder}\n\nThen tap “I paid”.",
-        "paid_btn": "I paid",
-        "paid_sent": "Thanks! Sent for review — the ticket will arrive here.",
+        "order_new": "<b>Order #{id}</b>\n\n<blockquote>{event}\n{qty} pcs · <b>{total}</b></blockquote>\n\nTransfer to the card:\n<code>{card}</code>\n{holder}\n\nThen tap the button — the ticket arrives here.",
+        "paid_btn": "✅ I paid",
+        "paid_sent": "Thanks! Payment is under review — the ticket will arrive here.",
         "ticket": "🎟 <b>{event}</b>\n{qty} pcs\n\nTicket code:\n<code>{code}</code>\n\nShow the QR at the entrance.",
-        "admin_new": "💰 Payment for #{id}\n{event} · {qty} pcs\nUser: {user}",
-        "confirm": "Confirm",
-        "reject": "Reject",
+        "admin_new": "💰 <b>Payment for #{id}</b>\n\n<blockquote>{event}\n{qty} pcs\nUser: {user}</blockquote>",
+        "confirm": "✅ Confirm",
+        "reject": "✖️ Reject",
         "confirmed": "Payment confirmed, ticket sent.",
         "rejected": "Order rejected.",
-        "checked_ok": "✅ Entry allowed\n\n🎟 {event}\n👤 {buyer}\nRedeemed: {took} · seats left: {left} of {qty}\nOrder #{id}",
-        "checked_peek": "ℹ️ Ticket found\n\n🎟 {event}\n👤 {buyer}\nTotal: {qty} · used: {used} · left: {left}\nOrder #{id}\n\nTo let them in send: /in {id}",
-        "checked_used": "⚠️ Ticket already used\n\n🎟 {event}\n👤 {buyer}\nAll seats redeemed ({qty}). Order #{id}",
-        "checked_bad": "❌ Code not found. Check the code or send /check CODE",
+        "checked_ok": "✅ <b>Entry allowed</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nRedeemed: {took} · left: {left} of {qty}</blockquote>\nOrder <code>#{id}</code>",
+        "checked_peek": "ℹ️ <b>Ticket found</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nTotal: {qty} · used: {used} · left: {left}</blockquote>\nOrder <code>#{id}</code>\n\nTo let them in: <code>/in {id}</code>",
+        "checked_used": "⚠️ <b>Ticket already used</b>\n\n<blockquote>🎟 {event}\n👤 {buyer}\nAll seats redeemed ({qty})</blockquote>\nOrder <code>#{id}</code>",
+        "checked_bad": "❌ Code not found. Check it or send <code>/check CODE</code>",
         "checked_forged": "❌ Signature mismatch: this is not our ticket.",
         "checked_noaccess": "Ticket checks are for the owner, admins and scanners only.",
-        "checked_usage": "Send a ticket code: /check ABVSFBJW-XXXXXX\nOr just the order number: /check ABVSFBJW",
+        "checked_usage": "Send a ticket code: <code>/check ABVSFBJW-XXXXXX</code>\nOr an order number: <code>/check ABVSFBJW</code>",
         "ticket_cap": "🎟 <b>{event}</b>\n{qty} pcs · code <code>{code}</code>",
-        "help": "/start — open Festivo\n/group — our group\n/myid — your Telegram ID\n\nAsk a question — an admin replies here.",
-        "support": "✉️ Message from {user}:\n\n{text}",
+        "help": "<b>{brand}</b> — what I can do:\n\n/app — open the app\n/channels — our channels\n/group — our group\n/myid — your Telegram ID\n\nQuestions — just write here, an admin replies.",
+        "support": "✉️ <b>Message from {user}</b>\n\n<blockquote>{text}</blockquote>",
         "support_ok": "Passed to the admin, the answer comes here.",
         "event_gone": "This event is no longer on sale.",
+        "admin_events": "<b>Events</b>\n\n{list}\n\nDelete: <code>/del ID</code> · hide: <code>/hide ID</code> · publish: <code>/publish ID</code>",
+        "admin_event_row": "{mark} <code>{id}</code> · {title}\n   {status} · {when}",
+        "del_ask": "Delete the event “{title}”? It disappears from the app.",
+        "del_yes": "🗑 Delete",
+        "del_no": "Cancel",
+        "del_done": "🗑 Deleted: {title}",
+        "del_cancel": "Cancelled, nothing changed.",
+        "admin_only": "This command is for admins only.",
     },
 }
 
@@ -282,12 +324,15 @@ class Bot:
             payload["reply_markup"] = keyboard
         return self.call("sendMessage", payload)
 
-    def send_photo(self, chat_id: int, png: bytes, caption: str = "") -> dict:
+    def send_photo(self, chat_id: int, png: bytes, caption: str = "", keyboard: dict | None = None) -> dict:
         try:
+            data = {"chat_id": str(chat_id), "caption": caption, "parse_mode": "HTML"}
+            if keyboard:
+                data["reply_markup"] = json.dumps(keyboard, ensure_ascii=False)
             response = self.client.post(
                 API.format(token=BOT_TOKEN, method="sendPhoto"),
-                data={"chat_id": str(chat_id), "caption": caption, "parse_mode": "HTML"},
-                files={"photo": ("ticket.png", png, "image/png")},
+                data=data,
+                files={"photo": ("photo.png", png, "image/png")},
             )
             return response.json()
         except Exception as exc:
@@ -298,12 +343,58 @@ class Bot:
         self.call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text, "show_alert": alert})
 
 
+BANNER_PATH = DATA.parent / "assets" / "banner.png"
+
+
+def banner_bytes() -> bytes | None:
+    """Баннер рисуется скриптом scripts/make_banner.py и лежит в репозитории."""
+    try:
+        return BANNER_PATH.read_bytes()
+    except Exception:
+        return None
+
+
+def send_card(bot: "Bot", chat_id: int, text: str, keyboard: dict | None = None) -> None:
+    """Красивое сообщение: фото-баннер с подписью, а если баннера нет — просто текст."""
+    png = banner_bytes()
+    if png and len(text) <= 1024:  # у подписи к фото лимит 1024 символа
+        if bot.send_photo(chat_id, png, text, keyboard).get("ok"):
+            return
+    bot.send(chat_id, text, keyboard)
+
+
+def published_count() -> int:
+    return sum(1 for event in load_events() if event.get("status") == "published")
+
+
+def brand(lang: str) -> str:
+    return t(lang, "brand")
+
+
 def app_button(lang: str) -> dict:
     rows = []
     if WEBAPP_URL.startswith("https://"):
         rows.append([{"text": t(lang, "open"), "web_app": {"url": WEBAPP_URL}}])
+    if CHANNELS:
+        rows.append([{"text": t(lang, "channels"), "callback_data": "channels"}])
     if GROUP_URL:
         rows.append([{"text": t(lang, "group"), "url": GROUP_URL}])
+    return {"inline_keyboard": rows} if rows else {}
+
+
+def channel_keyboard(lang: str) -> dict:
+    """Кнопки «Подписаться» по каналам + проверка подписки."""
+    rows = []
+    for channel in CHANNELS:
+        username = str(channel.get("username", "")).lstrip("@")
+        if not username:
+            continue
+        rows.append([{
+            "text": f"➡️ {t(lang, 'sub_each')}: {channel.get('title') or '@' + username}",
+            "url": channel.get("url") or f"https://t.me/{username}",
+        }])
+    if rows:
+        rows.append([{"text": t(lang, "check"), "callback_data": "check_sub"}])
     return {"inline_keyboard": rows} if rows else {}
 
 
@@ -344,7 +435,7 @@ def handle_start(bot: Bot, message: dict) -> None:
 
     blocked = gate(bot, user["id"], lang)
     if blocked:
-        bot.send(chat_id, t(lang, "sub_required"), blocked)
+        send_card(bot, chat_id, t(lang, "sub_required").format(brand=brand(lang), tagline=t(lang, "tagline")), blocked)
         return
 
     if arg.startswith("o"):
@@ -385,7 +476,82 @@ def handle_start(bot: Bot, message: dict) -> None:
             )
             return
 
-    bot.send(chat_id, t(lang, "hello").format(name=name, handle=handle), app_button(lang))
+    send_card(
+        bot,
+        chat_id,
+        t(lang, "hello").format(
+            brand=brand(lang), tagline=t(lang, "tagline"), name=name, handle=handle,
+            stats=t(lang, "stats").format(count=published_count()) if published_count() else "",
+        ),
+        app_button(lang),
+    )
+
+
+def handle_content_command(bot: "Bot", message: dict, text: str) -> None:
+    """Просмотр и удаление событий прямо в чате: /events, /del ID, /hide ID, /publish ID."""
+    user = message.get("from") or {}
+    chat_id = message["chat"]["id"]
+    lang = message_lang(user)
+    if user.get("id") not in (OWNERS | ADMINS):
+        bot.send(chat_id, t(lang, "admin_only"))
+        return
+    parts = text.split()
+    command = parts[0]
+    argument = parts[1].strip() if len(parts) > 1 else ""
+    events = load_events()
+
+    if command == "/events":
+        if not events:
+            bot.send(chat_id, "Событий пока нет.")
+            return
+        marks = {"published": "🟢", "draft": "🟡", "hidden": "⚪️"}
+        rows = [
+            t(lang, "admin_event_row").format(
+                mark=marks.get(str(event.get("status")), "•"),
+                id=event.get("id"),
+                title=pick(event.get("title"), lang) or "—",
+                status=str(event.get("status")),
+                when=format_when(event.get("starts_at"), lang),
+            )
+            for event in events
+        ]
+        bot.send(chat_id, t(lang, "admin_events").format(list="\n\n".join(rows)))
+        return
+
+    if not argument.isdigit():
+        bot.send(chat_id, "Укажите номер: <code>/del 3</code>")
+        return
+    event_id = int(argument)
+    event = next((item for item in events if int(item.get("id") or 0) == event_id), None)
+    if not event:
+        bot.send(chat_id, f"Событие <code>{event_id}</code> не найдено.")
+        return
+    title = pick(event.get("title"), lang) or f"#{event_id}"
+
+    if command == "/del":
+        bot.send(
+            chat_id,
+            t(lang, "del_ask").format(title=title),
+            {"inline_keyboard": [[
+                {"text": t(lang, "del_yes"), "callback_data": f"del:{event_id}"},
+                {"text": t(lang, "del_no"), "callback_data": "del:no"},
+            ]]},
+        )
+        return
+
+    status = "hidden" if command == "/hide" else "published"
+    if not REPO.ready:
+        bot.send(chat_id, "Не настроен доступ к репозиторию.")
+        return
+    try:
+        stored, _ = REPO.read_json("data/events.json")
+        updated, message_text = data_store.apply_op("event.status", {"id": event_id, "status": status}, stored or [], [], {})
+        REPO.write_json("data/events.json", updated["events"], f"Админка: {title} → {status}")
+    except Exception as exc:
+        print(f"status: {exc}", flush=True)
+        bot.send(chat_id, "Не получилось, попробуйте ещё раз.")
+        return
+    bot.send(chat_id, f"✅ {message_text}\n\nПриложение обновится через минуту.")
 
 
 def handle_callback(bot: Bot, call: dict) -> None:
@@ -394,6 +560,11 @@ def handle_callback(bot: Bot, call: dict) -> None:
     lang = lang_of(user.get("language_code"))
     chat_id = (call.get("message") or {}).get("chat", {}).get("id")
     is_admin = user.get("id") in (OWNERS | ADMINS)
+
+    if data == "channels":
+        bot.answer(call["id"])
+        bot.send(chat_id, t(lang, "channels_title").format(brand=brand(lang)), channel_keyboard(lang))
+        return
 
     if data == "check_sub":
         if gate(bot, user["id"], lang) is None:
@@ -503,6 +674,30 @@ def handle_callback(bot: Bot, call: dict) -> None:
         bot.send(chat_id, f"✅ {t(lang, 'confirmed')} → {buyer_id}")
         return
 
+    if data.startswith("del:"):
+        if not is_admin:
+            bot.answer(call["id"], "—")
+            return
+        target = data.split(":", 1)[1]
+        if target == "no":
+            bot.answer(call["id"])
+            bot.send(chat_id, t(lang, "del_cancel"))
+            return
+        if not REPO.ready:
+            bot.answer(call["id"], "Нет доступа к репозиторию", alert=True)
+            return
+        try:
+            stored, _ = REPO.read_json("data/events.json")
+            updated, message_text = data_store.apply_op("event.delete", {"id": int(target)}, stored or [], [], {})
+            REPO.write_json("data/events.json", updated["events"], f"Админка: удалено событие {target}")
+        except Exception as exc:
+            print(f"delete: {exc}", flush=True)
+            bot.answer(call["id"], "Не получилось удалить", alert=True)
+            return
+        bot.answer(call["id"], "Удалено")
+        bot.send(chat_id, f"🗑 {message_text}\n\nПриложение обновится через минуту.")
+        return
+
     if data.startswith("x:"):
         if is_admin:
             bot.answer(call["id"], t(lang, "rejected"))
@@ -525,7 +720,22 @@ def handle_message(bot: Bot, message: dict) -> None:
         bot.send(chat_id, t(lang, "no_group") if not GROUP_URL else "👇", {"inline_keyboard": [[{"text": t(lang, "group"), "url": GROUP_URL}]]} if GROUP_URL else None)
         return
     if text.startswith("/help"):
-        bot.send(chat_id, t(lang, "help"))
+        bot.send(chat_id, t(lang, "help").format(brand=brand(lang)))
+        return
+    if text.startswith("/app"):
+        if not WEBAPP_URL.startswith("https://"):
+            bot.send(chat_id, "Приложение ещё не подключено.")
+            return
+        bot.send(chat_id, f"<b>{brand(lang)}</b>", app_button(lang))
+        return
+    if text.startswith("/channels"):
+        if not CHANNELS:
+            bot.send(chat_id, t(lang, "no_group"))
+            return
+        bot.send(chat_id, t(lang, "channels_title").format(brand=brand(lang)), channel_keyboard(lang))
+        return
+    if text.split()[0] in {"/events", "/del", "/hide", "/publish"}:
+        handle_content_command(bot, message, text)
         return
     if text.startswith("/admin"):
         if user.get("id") not in (OWNERS | ADMINS):
@@ -535,7 +745,7 @@ def handle_message(bot: Bot, message: dict) -> None:
         if not url.startswith("https://"):
             bot.send(chat_id, "Приложение ещё не подключено.")
             return
-        bot.send(chat_id, "Админка Festivo 👇", {"inline_keyboard": [[{"text": "Открыть админку", "web_app": {"url": url}}]]})
+        bot.send(chat_id, f"Админка «{brand(lang)}» 👇", {"inline_keyboard": [[{"text": "Открыть админку", "web_app": {"url": url}}]]})
         return
     if text.startswith("/check") or text.startswith("/in"):
         if user.get("id") not in (OWNERS | ADMINS | SCANNERS):
@@ -687,12 +897,30 @@ def setup(bot: Bot) -> None:
     if WEBAPP_URL.startswith("https://"):
         bot.call(
             "setChatMenuButton",
-            {"menu_button": {"type": "web_app", "text": "Festivo", "web_app": {"url": WEBAPP_URL}}},
+            {"menu_button": {"type": "web_app", "text": "Золотая молодёжь", "web_app": {"url": WEBAPP_URL}}},
         )
     commands = {
-        "ru": [{"command": "start", "description": "Открыть Festivo"}, {"command": "group", "description": "Наша группа"}],
-        "uz": [{"command": "start", "description": "Festivo'ni ochish"}, {"command": "group", "description": "Bizning guruh"}],
-        "en": [{"command": "start", "description": "Open Festivo"}, {"command": "group", "description": "Our group"}],
+        "ru": [
+            {"command": "start", "description": "Открыть приложение"},
+            {"command": "app", "description": "Билеты и события"},
+            {"command": "channels", "description": "Наши каналы"},
+            {"command": "group", "description": "Наша группа"},
+            {"command": "help", "description": "Что умеет бот"},
+        ],
+        "uz": [
+            {"command": "start", "description": "Ilovani ochish"},
+            {"command": "app", "description": "Chiptalar va tadbirlar"},
+            {"command": "channels", "description": "Kanallarimiz"},
+            {"command": "group", "description": "Bizning guruh"},
+            {"command": "help", "description": "Bot nimalar qiladi"},
+        ],
+        "en": [
+            {"command": "start", "description": "Open the app"},
+            {"command": "app", "description": "Tickets and events"},
+            {"command": "channels", "description": "Our channels"},
+            {"command": "group", "description": "Our group"},
+            {"command": "help", "description": "What the bot can do"},
+        ],
     }
     for lang, items in commands.items():
         bot.call("setMyCommands", {"commands": items, "language_code": lang})

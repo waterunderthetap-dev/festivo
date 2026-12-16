@@ -1,11 +1,11 @@
 {
-  "brand_name": "Festivo",
+  "brand_name": "Золотая молодёжь",
   "accent_color": "#0A84FF",
   "logo_url": null,
   "welcome_text": {
-    "uz": "Festival va konsertlarga chiptalar bir joyda.",
-    "uz_cyrl": "Фестивал ва концертларга чипталар бир жойда.",
-    "ru": "Билеты на фестивали и концерты в одном месте.",
+    "uz": "Festival va konsertlarga chiptalar — bir joyda.",
+    "uz_cyrl": "Фестивал ва концертларга чипталар — бир жойда.",
+    "ru": "Билеты на фестивали и концерты — в одном месте.",
     "en": "Tickets to festivals and concerts in one place."
   },
   "instagram_url": "https://instagram.com/festivo",
@@ -19,17 +19,17 @@
     "instagram_url": "https://instagram.com/dravshan",
     "telegram_url": "https://t.me/dravshan",
     "bio": {
-      "ru": "Делаю Festivo: билеты на фестивали без посредников и очередей.",
-      "uz": "Festivo: vositachilarsiz festival chiptalari.",
-      "uz_cyrl": "Festivo: воситачиларсиз фестивал чипталари.",
-      "en": "Building Festivo."
+      "ru": "Делаю «Золотую молодёжь»: билеты на события без посредников и очередей.",
+      "uz": "Oltin yoshlar: vositachilarsiz chiptalar.",
+      "uz_cyrl": "Олтин ёшлар: воситачиларсиз чипталар.",
+      "en": "Building Golden Youth."
     }
   },
   "about_text": {
-    "uz": "Festivo O'zbekiston festivallari, konsertlari va kechalarini bir ilovada jamlaydi.",
-    "uz_cyrl": "Festivo Ўзбекистон фестиваллари, концертлари ва кечаларини бир иловада жамлайди.",
-    "ru": "Festivo собирает фестивали, концерты и вечеринки Узбекистана в одном приложении: выбор, оплата и QR-билет за минуту.",
-    "en": "Festivo brings festivals and concerts together in one app."
+    "uz": "Oltin yoshlar O'zbekiston festivallari, konsertlari va kechalarini bir ilovada jamlaydi.",
+    "uz_cyrl": "Олтин ёшлар Ўзбекистон фестиваллари, концертлари ва кечаларини бир иловада жамлайди.",
+    "ru": "«Золотая молодёжь» собирает фестивали, концерты и вечеринки Узбекистана в одном приложении: выбор, оплата и QR-билет за минуту.",
+    "en": "Golden Youth brings festivals and concerts together in one app."
   },
   "payments_note": "Перевод на карту, затем загрузка чека.",
   "card_number": "8600 0000 0000 0000",
@@ -40,5 +40,6 @@
   "admin_ids": [
     8396883978,
     7958147563
-  ]
+  ],
+  "brand_name_uz": "Oltin yoshlar"
 }

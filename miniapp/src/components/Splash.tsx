@@ -1,13 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
 
+import { brandName } from "../i18n";
 import { useStore } from "../store";
 
 /** Заставка: логотип собирается из двух половин и расходится блик. */
 export function Splash() {
-  const { settings } = useStore();
+  const { settings, lang } = useStore();
   const reduce = useReducedMotion();
   const accent = settings?.accent_color || "#0A84FF";
-  const brand = settings?.brand_name || "Festivo";
+  const brand = brandName(settings, lang);
   const logo = settings?.logo_url ?? null;
 
   return (

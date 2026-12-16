@@ -6,7 +6,7 @@
 :root {
   --accent: #0a84ff;
   --accent-soft: rgba(10, 132, 255, 0.16);
-  --radius-card: 28px;
+  --radius-card: 32px;
   --radius-sheet: 36px;
   --tilt-x: 0deg;
   --tilt-y: 0deg;

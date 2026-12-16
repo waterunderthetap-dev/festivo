@@ -391,12 +391,22 @@ export function AdminStatic() {
                   </p>
                   <p className="truncate text-[13px] text-[color:var(--muted)]">{venue.address ?? "—"}</p>
                 </div>
-                <button
-                  onClick={() => setVenueForm({ ...venue, description: venue.description ?? {} })}
-                  className="press shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-[13px]"
-                >
-                  {t("common.edit")}
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    onClick={() => setVenueForm({ ...venue, description: venue.description ?? {} })}
+                    className="press rounded-full bg-white/10 px-3 py-1.5 text-[13px]"
+                  >
+                    {t("common.edit")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm(t("ad.deleteConfirm"))) submit("venue.delete", { id: venue.id });
+                    }}
+                    className="press rounded-full bg-red-500/15 px-3 py-1.5 text-[13px] text-red-400"
+                  >
+                    {t("common.delete")}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
