@@ -1,11 +1,11 @@
 import { ScreenHeader } from "../components/ScreenHeader";
 import { formatDate, formatMoney, googleCalendarUrl } from "../hooks";
 import { useStore } from "../store";
-import { haptic, openLink, shareUrl } from "../tg";
+import { haptic, openBot, openLink, shareUrl } from "../tg";
 import type { Ticket } from "../types";
 
 export function TicketScreen({ ticket }: { ticket: Ticket }) {
-  const { t, lang } = useStore();
+  const { t, lang, settings } = useStore();
 
   const statusLabel = t(`tickets.${ticket.status}`);
   const active = ticket.status === "active";
@@ -44,7 +44,14 @@ export function TicketScreen({ ticket }: { ticket: Ticket }) {
         {/* QR всегда квадратный и одного размера: 220px на телефоне, не сжимается */}
         <div className="flex justify-center">
           <div className="w-[220px] rounded-2xl bg-white p-3">
-            <img src={ticket.qr_url} alt="QR" width={196} height={196} className="block h-[196px] w-[196px]" />
+            {ticket.qr_url ? (
+              <img src={ticket.qr_url} alt="QR" width={196} height={196} className="block h-[196px] w-[196px]" />
+            ) : (
+              <div className="flex h-[196px] w-[196px] flex-col items-center justify-center gap-2 rounded-xl bg-[#0a0a14] px-2 text-center">
+                <span className="text-[10px] uppercase tracking-[0.18em] text-white/50">{t("tickets.number")}</span>
+                <span className="break-all font-mono text-[15px] font-bold leading-tight text-white">{ticket.token}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -54,6 +61,18 @@ export function TicketScreen({ ticket }: { ticket: Ticket }) {
       </div>
 
       <div className="mt-4 space-y-2">
+        {!ticket.qr_url && settings?.bot_username && (
+          <button
+            onClick={() => {
+              haptic.tap();
+              openBot(settings.bot_username as string, `q${ticket.token}`);
+            }}
+            className="glass press flex w-full items-center justify-between p-4 text-[15px]"
+          >
+            <span>{t("tickets.getQr")}</span>
+            <span className="text-[color:var(--muted)]">↗</span>
+          </button>
+        )}
         <button
           onClick={() => {
             haptic.tap();

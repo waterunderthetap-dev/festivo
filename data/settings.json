@@ -8,9 +8,9 @@
     "ru": "Билеты на фестивали и концерты — в одном месте.",
     "en": "Tickets to festivals and concerts in one place."
   },
-  "instagram_url": "https://instagram.com/festivo",
+  "instagram_url": "https://instagram.com/zalatie",
   "telegram_group_url": "https://t.me/zalatie",
-  "telegram_channel_url": null,
+  "telegram_channel_url": "https://t.me/zalatie",
   "support_contact": "@zalatie_bot",
   "creator": {
     "name": "Dravshan",
@@ -31,9 +31,9 @@
     "ru": "«Золотая молодёжь» собирает фестивали, концерты и вечеринки Узбекистана в одном приложении: выбор, оплата и QR-билет за минуту.",
     "en": "Golden Youth brings festivals and concerts together in one app."
   },
-  "payments_note": "Перевод на карту, затем загрузка чека.",
+  "payments_note": "Перевод на карту, затем нажмите «Я оплатил» в чате бота.",
   "card_number": "8600 0000 0000 0000",
-  "card_holder": "FESTIVO MCHJ",
+  "card_holder": "ЗОЛОТАЯ МОЛОДЁЖЬ",
   "terms_url": null,
   "mode": "bot",
   "bot_username": "zalatie_bot",

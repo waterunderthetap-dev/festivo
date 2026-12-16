@@ -156,3 +156,64 @@ def test_content_commands_are_admin_only():
     }
     runner.handle_content_command(bot, message, "/del 1")
     assert "админов" in bot.messages[-1][1]
+
+
+class ScanBot(FakeBot):
+    """Бот для проверки сценариев сканера."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.answers: list[str] = []
+
+
+def test_scanner_gets_scan_access_in_web_app_data():
+    """Контролёр должен проверять билет из приложения, а не получать «нет доступа»."""
+    import json as jsonlib
+
+    os.environ["SCANNER_IDS"] = "777"
+    import importlib
+
+    reloaded = importlib.reload(runner)
+    assert 777 in reloaded.SCANNERS
+    bot = ScanBot()
+    message = {
+        "chat": {"id": 777},
+        "from": {"id": 777, "first_name": "Scan", "language_code": "ru"},
+        "web_app_data": {"data": jsonlib.dumps({"v": 1, "op": "scan", "code": "ABC-123456", "in": True})},
+    }
+    reloaded.handle_admin_data(bot, message)
+    text = " ".join(m[1] for m in bot.messages)
+    assert "Нет доступа" not in text
+    assert "билет" in text.lower() or "код" in text.lower()
+
+
+def test_scan_deep_link_reaches_bot_for_scanner():
+    bot = ScanBot()
+    message = {
+        "chat": {"id": 777},
+        "from": {"id": 777, "first_name": "Scan", "language_code": "ru"},
+        "text": "/start cABC-123456",
+    }
+    runner.handle_start(bot, message)
+    assert bot.messages, "бот должен ответить на код из ссылки"
+    assert "нет доступа" not in bot.messages[-1][1].lower()
+
+
+def test_scan_deep_link_is_closed_for_strangers():
+    bot = ScanBot()
+    message = {
+        "chat": {"id": 999},
+        "from": {"id": 999, "first_name": "Guest", "language_code": "ru"},
+        "text": "/start iABC-123456",
+    }
+    runner.handle_start(bot, message)
+    assert "контролёрам" in bot.messages[-1][1].lower()
+
+
+def test_ticket_keyboard_opens_app_with_ticket():
+    code = runner.ticket_code("abc123")
+    keyboard = runner.ticket_keyboard(code, 3, 2)
+    url = keyboard["inline_keyboard"][0][0]["url"]
+    assert "startapp=t" in url
+    assert code in url
+    assert "zalatie_bot" in url

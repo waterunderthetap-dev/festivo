@@ -83,7 +83,7 @@ def main() -> None:
     draw.text((72, 228), "ЗОЛОТАЯ", font=title_font, fill=(255, 255, 255))
     draw.text((72, 336), "МОЛОДЁЖЬ", font=title_font, fill=GOLD)
 
-    draw.text((74, 470), "Фестивали и концерты Ташкента и Самарканда", font=sub_font, fill=(206, 214, 235))
+    draw.text((74, 470), "Фестивали и концерты Ташкента", font=sub_font, fill=(206, 214, 235))
 
     # нижняя строка: группа и адрес бота
     draw.text((74, H - 74), "@zalatie  ·  t.me/zalatie_bot", font=small_font, fill=(150, 162, 190))

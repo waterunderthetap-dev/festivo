@@ -97,10 +97,10 @@
       "en": "Silk Road Jazz"
     },
     "description": {
-      "ru": "Джазовый вечер в Самарканде: квартет с саксофоном, контрабасом и роялем, две части по 45 минут и антракт с чаем и сладостями. Silk Road Jazz — камерная сцена на 300 мест прямо у Регистана: слышно каждый инструмент, а после концерта музыканты выходят к гостям. Дресс-код — smart casual.",
-      "uz": "Samarqandda jaz oqshomi: saksofon, kontrabas va royalli kvartet, har biri 45 daqiqadan ikki qism va choy-shirinliklar bilan tanaffus. Silk Road Jazz — Registon yonidagi 300 o'rinli kamera sahna: har bir asbob eshitiladi, konsertdan keyin musiqachilar mehmonlar oldiga chiqadi. Dress-code — smart casual.",
-      "uz_cyrl": "Самарқандда жаз оқшоми: саксофон, контрабас ва роялли квартет, ҳар бири 45 дақиқадан икки қисм ва чой-ширинликлар билан танаффус. Silk Road Jazz — Регистон ёнидаги 300 ўринли камера саҳна: ҳар бир асбоб эшитилади, концертдан кейин мусиқачилар меҳмонлар олдига чиқади. Дресс-код — smart casual.",
-      "en": "An evening of live jazz in the heart of Samarkand: musicians from across the Silk Road, oriental motifs and improvisation against ancient architecture."
+      "ru": "Джазовый вечер в Ташкенте: квартет с саксофоном, контрабасом и роялем, две части по 45 минут и антракт с чаем и сладостями. Silk Road Jazz — камерная сцена на 300 мест в центре города: слышно каждый инструмент, а после концерта музыканты выходят к гостям. Дресс-код — smart casual.",
+      "uz": "Toshkentda jaz oqshomi: saksofon, kontrabas va royalli kvartet, har biri 45 daqiqadan ikki qism va choy-shirinliklar bilan tanaffus. Silk Road Jazz — shahar markazidagi 300 o'rinli kamera sahna: har bir asbob eshitiladi, konsertdan keyin musiqachilar mehmonlar oldiga chiqadi. Dress-code — smart casual.",
+      "uz_cyrl": "Тошкентда жаз оқшоми: саксофон, контрабас ва роялли квартет, ҳар бири 45 дақиқадан икки қисм ва чой-ширинликлар билан танаффус. Silk Road Jazz — шаҳар марказидаги 300 ўринли камера саҳна: ҳар бир асбоб эшитилади, концертдан кейин мусиқачилар меҳмонлар олдига чиқади. Дресс-код — smart casual.",
+      "en": "An evening of live jazz in Tashkent: a quartet with saxophone, double bass and piano, two 45-minute sets and a break with tea and sweets. Silk Road Jazz is an intimate 300-seat stage in the city centre."
     },
     "program": {
       "ru": "19:00 Сбор гостей и welcome-напиток\n19:30 Первое отделение\n20:45 Антракт\n21:15 Второе отделение и джем-сейшн",
@@ -108,8 +108,8 @@
       "uz_cyrl": "19:00 Меҳмонлар йиғилиши ва welcome ичимлик\n19:30 Биринчи қисм\n20:45 Танаффус\n21:15 Иккинчи қисм ва жам-сешн",
       "en": "19:00 Doors and welcome drink\n19:30 First set\n20:45 Intermission\n21:15 Second set and jam session"
     },
-    "venue_name": "Registon",
-    "address": "Самарканд, площадь Регистан, 5",
+    "venue_name": "Ilkhom Theatre",
+    "address": "Ташкент, Юнусабад, Пахтакорская 5",
     "lat": 39.6542,
     "lng": 66.9597,
     "starts_at": "2027-02-14T19:00:00+05:00",
@@ -167,10 +167,10 @@
       "en": "Doors 18:30 · Smart casual · Limited seating"
     },
     "address_i18n": {
-      "ru": "Самарканд, площадь Регистан, 5",
-      "uz": "Samarqand, Registon maydoni, 5",
-      "uz_cyrl": "Самарқанд, Регистон майдони, 5",
-      "en": "Samarkand, Registan Square, 5"
+      "ru": "Ташкент, Юнусабад, Пахтакорская 5",
+      "uz": "Toshkent, Yunusobod, Paxtakor 5",
+      "uz_cyrl": "Тошкент, Юнусобод, Пахтакор 5",
+      "en": "Tashkent, Yunusabad, Pakhtakor 5"
     }
   },
   {

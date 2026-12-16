@@ -354,6 +354,52 @@ def banner_bytes() -> bytes | None:
         return None
 
 
+def ticket_keyboard(code: str, event_id: int, qty: int) -> dict | None:
+    """Кнопка «Открыть в приложении»: по ней билет появляется в «Моих билетах»."""
+    username = str(load_settings().get("bot_username") or "").lstrip("@")
+    if not username:
+        return None
+    order_part = code.split("-")[0]
+    payload = f"t{order_part}_{event_id}_{qty}_{code}"
+    if len(payload) > 500:
+        return None
+    return {"inline_keyboard": [[{"text": "🎟 Открыть в приложении", "url": f"https://t.me/{username}?startapp={payload}"}]]}
+
+
+def send_ticket_by_code(bot: "Bot", chat_id: int, raw_code: str, lang: str) -> None:
+    """Человек просит QR ещё раз: находим заказ по коду и отправляем картинку."""
+    order_id = verify_ticket_code(raw_code)
+    if not order_id:
+        bot.send(chat_id, t(lang, "checked_forged"))
+        return
+    order: dict = {}
+    if REPO.ready:
+        try:
+            orders, _ = private_repo().read_json("data/orders.json")
+            order = next((item for item in (orders or []) if str(item.get("id")) == order_id), {}) or {}
+        except Exception as exc:
+            print(f"ticket again: {exc}", flush=True)
+    event = find_event(int(order.get("event_id") or 0)) or {}
+    title = pick(event.get("title"), lang) or str(order.get("event") or "")
+    qty = int(order.get("qty") or 1)
+    code = ticket_code(order_id)
+    try:
+        png = ticket_image.render(
+            title=title,
+            date_text=format_when(event.get("starts_at"), lang),
+            place=", ".join(x for x in (event.get("venue_name"), event.get("address")) if x),
+            qty=qty, buyer=str(order.get("buyer") or ""), code=code,
+            cover=event.get("cover_url"),
+            qty_label={"ru": "шт.", "uz": "dona", "uz_cyrl": "дона", "en": "pcs"}.get(lang, "шт."),
+            scan_hint={"ru": "Покажите QR на входе", "uz": "Kirishda QR-ni ko'rsating", "uz_cyrl": "Кириш жойида QR-ни кўрсатинг", "en": "Show the QR at the entrance"}.get(lang, ""),
+        )
+        bot.send_photo(chat_id, png, t(lang, "ticket_cap").format(event=title, qty=qty, code=code),
+                       ticket_keyboard(code, int(event.get("id") or 0), qty))
+    except Exception as exc:
+        print(f"ticket image: {exc}", flush=True)
+        bot.send(chat_id, t(lang, "ticket").format(event=title, qty=qty, code=code))
+
+
 def send_card(bot: "Bot", chat_id: int, text: str, keyboard: dict | None = None) -> None:
     """Красивое сообщение: фото-баннер с подписью, а если баннера нет — просто текст."""
     png = banner_bytes()
@@ -432,6 +478,19 @@ def handle_start(bot: Bot, message: dict) -> None:
     handle = f" (@{user['username']})" if user.get("username") else ""
     payload = (message.get("text") or "").split(maxsplit=1)
     arg = payload[1].strip() if len(payload) > 1 else ""
+
+    # /start q<КОД> — пришли билет ещё раз (кнопка из приложения)
+    if arg[:1] == "q" and len(arg) > 1:
+        send_ticket_by_code(bot, chat_id, arg[1:], lang)
+        return
+
+    # сканер: /start c<КОД> — посмотреть, /start i<КОД> — пропустить
+    if arg[:1] in {"c", "i"} and len(arg) > 1:
+        if user.get("id") not in (OWNERS | ADMINS | SCANNERS):
+            bot.send(chat_id, t(lang, "checked_noaccess"))
+            return
+        bot.send(chat_id, scan_code(arg[1:], user.get("id") or 0, lang, redeem=arg[0] == "i"))
+        return
 
     blocked = gate(bot, user["id"], lang)
     if blocked:
@@ -665,7 +724,7 @@ def handle_callback(bot: Bot, call: dict) -> None:
                     scan_hint={"ru": "Покажите QR на входе", "uz": "Kirishda QR-ni ko'rsating", "uz_cyrl": "Кириш жойида QR-ни кўрсатинг", "en": "Show the QR at the entrance"}.get(buyer_lang, ""),
                 )
                 caption = t(buyer_lang, "ticket_cap").format(event=title, qty=qty, code=code)
-                sent = bot.send_photo(int(buyer_id), png, caption)
+                sent = bot.send_photo(int(buyer_id), png, caption, ticket_keyboard(code, int(event_id), int(qty or 1)))
                 if not sent.get("ok"):
                     bot.send(int(buyer_id), text)
             except Exception as exc:
@@ -829,11 +888,18 @@ def handle_admin_data(bot: Bot, message: dict) -> None:
     """Кнопка «Сохранить» в админке Mini App: правка data/*.json через бота."""
     chat_id = message["chat"]["id"]
     user = message.get("from") or {}
-    if user.get("id") not in (OWNERS | ADMINS):
-        bot.send(chat_id, "Нет доступа к админке.")
+    raw = (message.get("web_app_data") or {}).get("data") or ""
+
+    # сканер открыт контролёрам: им можно только проверять билеты
+    try:
+        incoming = json.loads(raw)
+    except Exception:
+        incoming = None
+    is_scan = isinstance(incoming, dict) and incoming.get("op") == "scan"
+    if user.get("id") not in (OWNERS | ADMINS) and not (is_scan and user.get("id") in SCANNERS):
+        bot.send(chat_id, t(message_lang(user), "checked_noaccess") if is_scan else "Нет доступа к админке.")
         return
 
-    raw = (message.get("web_app_data") or {}).get("data") or ""
     try:
         payload = json.loads(raw)
         if isinstance(payload, dict) and payload.get("op") == "scan":

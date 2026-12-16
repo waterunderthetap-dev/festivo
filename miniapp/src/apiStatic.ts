@@ -169,6 +169,76 @@ function meFromTelegram(settings: Record<string, unknown> | null = null): Me {
   };
 }
 
+
+/** Билет, купленный в чате бота, попадает в приложение ссылкой ?startapp=t<заказ>_<событие>_<кол>_<код>.
+ * QR-картинку присылает бот: у статики нет сервера, который её нарисует. */
+function startParam(): string {
+  const fromSdk = tg?.initDataUnsafe?.start_param ?? "";
+  if (fromSdk) return fromSdk;
+  try {
+    const url = new URL(window.location.href);
+    return url.searchParams.get("tgWebAppStartParam") ?? url.searchParams.get("startapp") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+let adoptOnce: Promise<void> | null = null;
+
+/** Два вызова session() подряд не должны задваивать билет. */
+function adoptStartParam(): Promise<void> {
+  if (!adoptOnce) adoptOnce = adoptStartParamOnce();
+  return adoptOnce;
+}
+
+async function adoptStartParamOnce(): Promise<void> {
+  const param = startParam();
+  if (!param.startsWith("t")) return;
+  const [rawOrder, rawEvent, rawQty, code] = param.slice(1).split("_");
+  if (!rawOrder || !rawEvent || !code) return;
+  const orders = readOrders();
+  if (orders.some((order) => order.tickets.some((ticket) => ticket.token === code))) return;
+  let event: EventItem | null = null;
+  try {
+    event = await staticApi.event(Number(rawEvent));
+  } catch {
+    event = null;
+  }
+  const qty = Number(rawQty) || 1;
+  const ticket: Ticket = {
+    id: Number(rawOrder) % 100000,
+    token: code,
+    status: "active",
+    event_id: Number(rawEvent),
+    event_title: event?.title ?? "",
+    event_starts_at: event?.starts_at ?? null,
+    venue_name: event?.venue_name ?? null,
+    address: event?.address ?? null,
+    cover_url: event?.cover_url ?? null,
+    ticket_type: "",
+    qr_url: "",
+    used_at: null,
+  };
+  const order: Order = {
+    id: Number(rawOrder) % 1000000,
+    status: "paid",
+    subtotal: 0,
+    discount: 0,
+    total: 0,
+    currency: event?.currency ?? "UZS",
+    provider: "manual",
+    promo_code: null,
+    receipt_url: null,
+    expires_at: null,
+    created_at: new Date().toISOString(),
+    paid_at: new Date().toISOString(),
+    event_id: Number(rawEvent),
+    items: event ? [{ ticket_type_id: 0, title: "", qty, unit_price: 0, total: 0 }] : [],
+    tickets: [ticket],
+  };
+  writeOrders([order, ...orders]);
+}
+
 function readOrders(): Order[] {
   try {
     const raw = localStorage.getItem(ORDERS_KEY);
@@ -202,6 +272,7 @@ export const staticApi = {
       loadJson<Record<string, unknown>>("settings"),
       loadJson<RawEvent[]>("events"),
     ]);
+    await adoptStartParam();
     const subscription: Subscription = { required: false, all_joined: true, unverified: false, channels: [] };
     const merged: Record<string, unknown> = { ...settings, mode: "bot", enabled_providers: ["manual"] };
     return {

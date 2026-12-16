@@ -23,24 +23,24 @@
   },
   {
     "id": 2,
-    "name": "Registon",
-    "city": "Самарканд",
-    "address": "Самарканд, площадь Регистан, 5",
+    "name": "Ilkhom Theatre",
+    "city": "Ташкент",
+    "address": "Ташкент, Юнусабад, Пахтакорская 5",
     "lat": 39.6542,
     "lng": 66.9597,
     "cover_url": "img/registon.webp",
     "description": {
-      "ru": "Историческая площадь с открытой сценой под бирюзовыми медресе. Лучший закат для концерта.",
-      "uz": "Tarixiy maydon, firuza madrasalar ostidagi ochiq sahna. Konsert uchun eng yaxshi quyosh botishi.",
-      "uz_cyrl": "Тарихий майдон, фируза мадрасалар остидаги очиқ саҳна. Концерт учун энг яхши қуёш ботиши.",
-      "en": "A historic square with an open stage beneath turquoise madrasas. The best sunset for a concert."
+      "ru": "Камерный театр в центре Ташкента: сцена на 300 мест, живой звук и близко к артистам.",
+      "uz": "Toshkent markazidagi kamera teatr: 300 o'rinli sahna, jonli ovoz va artistlarga yaqin.",
+      "uz_cyrl": "Тошкент марказидаги камера театр: 300 ўринли саҳна, жонли овоз ва артистларга яқин.",
+      "en": "An intimate theatre in central Tashkent: 300 seats, live sound, close to the artists."
     },
     "is_pinned": true,
     "address_i18n": {
-      "ru": "Самарканд, площадь Регистан, 5",
-      "uz": "Samarqand, Registon maydoni, 5",
-      "uz_cyrl": "Самарқанд, Регистон майдони, 5",
-      "en": "Samarkand, Registan Square, 5"
+      "ru": "Ташкент, Юнусабад, Пахтакорская 5",
+      "uz": "Toshkent, Yunusobod, Paxtakor 5",
+      "uz_cyrl": "Тошкент, Юнусобод, Пахтакор 5",
+      "en": "Tashkent, Yunusabad, Pakhtakor 5"
     }
   },
   {

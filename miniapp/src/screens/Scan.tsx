@@ -1,30 +1,65 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "../components/Button";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { useStore } from "../store";
-import { haptic, scanQr, sendData } from "../tg";
+import { checkInBot, haptic, scanQr, sendData, startCameraScan } from "../tg";
 
-/** Сканер билетов: код уходит боту, а бот отвечает в чате (событие, покупатель, остаток мест). */
+/** Сканер билетов: нативный QR в Telegram, камера на десктопе, ручной ввод как запасной путь.
+ *
+ * Код всегда проверяет бот: он один знает, сколько мест осталось. Результат приходит
+ * в чат. Если приложение открыто кнопкой меню, sendData недоступен — тогда код уходит
+ * боту ссылкой ?start=iКОД, она работает в любом клиенте.
+ */
 export function Scan() {
-  const { t, me } = useStore();
+  const { t, me, settings } = useStore();
   const [manual, setManual] = useState("");
   const [note, setNote] = useState<string | null>(null);
+  const [camera, setCamera] = useState(false);
+  const stopCamera = useRef<(() => void) | null>(null);
 
   const allowed = Boolean(me?.is_admin || me?.is_scanner);
+  const bot = settings?.bot_username || "";
+
+  useEffect(() => () => stopCamera.current?.(), []);
 
   const submit = (raw: string, redeem: boolean) => {
-    const code = raw.trim();
+    const code = raw.trim().toUpperCase();
     if (!code) return;
     haptic.medium();
-    const ok = sendData(JSON.stringify({ v: 1, op: "scan", code, in: redeem }));
-    setNote(ok ? t("scan.sent") : t("ad.noTelegram"));
+    const sent = sendData(JSON.stringify({ v: 1, op: "scan", code, in: redeem }));
+    if (sent) {
+      setNote(t("scan.sent"));
+      return;
+    }
+    if (bot) {
+      setNote(t("scan.viaBot"));
+      checkInBot(bot, code, redeem);
+      return;
+    }
+    setNote(t("ad.noTelegram"));
   };
 
-  const camera = () => {
+  const startCamera = async () => {
     haptic.tap();
-    const started = scanQr((text) => submit(text, true));
-    if (!started) setNote(t("scan.noQr"));
+    const native = scanQr((text) => submit(text, true));
+    if (native) return;
+    try {
+      stopCamera.current = await startCameraScan((text) => {
+        setCamera(false);
+        submit(text, true);
+      });
+      setCamera(true);
+      setNote(null);
+    } catch {
+      setNote(t("scan.noQr"));
+    }
+  };
+
+  const stop = () => {
+    stopCamera.current?.();
+    stopCamera.current = null;
+    setCamera(false);
   };
 
   if (!allowed) {
@@ -48,8 +83,8 @@ export function Scan() {
           </svg>
         </div>
         <p className="mb-4 text-[14px] text-[color:var(--muted)]">{t("scan.hint")}</p>
-        <Button full onClick={camera}>
-          {t("scan.allow")}
+        <Button full onClick={camera ? stop : () => void startCamera()}>
+          {camera ? t("scan.stop") : t("scan.allow")}
         </Button>
       </div>
 
@@ -61,6 +96,8 @@ export function Scan() {
           className="field mb-3 w-full"
           placeholder="ABVSFBJW-XXXXXX"
           autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
         />
         <div className="grid grid-cols-2 gap-2">
           <Button variant="glass" onClick={() => submit(manual, false)}>

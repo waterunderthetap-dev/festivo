@@ -119,6 +119,52 @@ export function bindBackButton(handler: (() => void) | null): () => void {
 }
 
 
+/** Проверка кода в чате бота без sendData: ссылка вида ?start=iКОД работает всегда. */
+export function checkInBot(username: string, code: string, redeem: boolean): void {
+  openBot(username, `${redeem ? "i" : "c"}${code.trim().toUpperCase()}`);
+}
+
+/** Камера для десктопа: если Telegram не умеет свой сканер, читаем QR через BarcodeDetector. */
+type DetectorLike = { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>> };
+
+export async function startCameraScan(onCode: (text: string) => void): Promise<() => void> {
+  const Detector = (window as unknown as { BarcodeDetector?: new (options?: { formats?: string[] }) => DetectorLike }).BarcodeDetector;
+  if (!Detector || !navigator.mediaDevices?.getUserMedia) throw new Error("camera_unsupported");
+  const video = document.createElement("video");
+  video.setAttribute("playsinline", "true");
+  video.muted = true;
+  video.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:90;background:#000";
+  document.body.appendChild(video);
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+  video.srcObject = stream;
+  await video.play();
+  const detector = new Detector({ formats: ["qr_code"] });
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    stream.getTracks().forEach((track) => track.stop());
+    video.remove();
+  };
+  const loop = async () => {
+    if (stopped) return;
+    try {
+      const found = await detector.detect(video);
+      const value = found.find((item) => item.rawValue)?.rawValue;
+      if (value) {
+        stop();
+        onCode(value);
+        return;
+      }
+    } catch {
+      /* кадр не разобрался — пробуем следующий */
+    }
+    window.setTimeout(loop, 350);
+  };
+  void loop();
+  return stop;
+}
+
 /** Нативный сканер QR внутри Telegram. Возвращает false, если версия клиента его не умеет. */
 export function scanQr(onCode: (text: string) => void): boolean {
   const app = (window as unknown as { Telegram?: { WebApp?: { showScanQrPopup?: (p: { text?: string }, cb: (text: string) => boolean | void) => void; closeScanQrPopup?: () => void } } }).Telegram?.WebApp;
