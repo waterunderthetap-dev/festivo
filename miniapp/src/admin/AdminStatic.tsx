@@ -117,6 +117,8 @@ export function AdminStatic() {
   const [events, setEvents] = useState<RawEvent[] | null>(null);
   const [venues, setVenues] = useState<RawVenue[] | null>(null);
   const [form, setForm] = useState<EventForm | null>(null);
+  // Подтверждение удаления: второй тап вместо window.confirm, который в Telegram не показывается
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [venueForm, setVenueForm] = useState<RawVenue | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
@@ -360,12 +362,26 @@ export function AdminStatic() {
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm(t("ad.deleteConfirm"))) submit("event.delete", { id: event.id });
+                      const key = `event:${event.id}`;
+                      if (confirmDel !== key) {
+                        setConfirmDel(key);
+                        return;
+                      }
+                      setConfirmDel(null);
+                      submit("event.delete", { id: event.id });
                     }}
                     className="press rounded-full bg-red-500/15 px-3 py-1.5 text-[13px] text-red-400"
                   >
-                    {t("common.delete")}
+                    {confirmDel === `event:${event.id}` ? t("admin.confirmDelete") : t("common.delete")}
                   </button>
+                  {confirmDel === `event:${event.id}` && (
+                    <button
+                      onClick={() => setConfirmDel(null)}
+                      className="press rounded-full bg-white/10 px-3 py-1.5 text-[13px] text-[color:var(--muted)]"
+                    >
+                      {t("common.cancel")}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -400,12 +416,26 @@ export function AdminStatic() {
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm(t("ad.deleteConfirm"))) submit("venue.delete", { id: venue.id });
+                      const key = `venue:${venue.id}`;
+                      if (confirmDel !== key) {
+                        setConfirmDel(key);
+                        return;
+                      }
+                      setConfirmDel(null);
+                      submit("venue.delete", { id: venue.id });
                     }}
                     className="press rounded-full bg-red-500/15 px-3 py-1.5 text-[13px] text-red-400"
                   >
-                    {t("common.delete")}
+                    {confirmDel === `venue:${venue.id}` ? t("admin.confirmDelete") : t("common.delete")}
                   </button>
+                  {confirmDel === `venue:${venue.id}` && (
+                    <button
+                      onClick={() => setConfirmDel(null)}
+                      className="press rounded-full bg-white/10 px-3 py-1.5 text-[13px] text-[color:var(--muted)]"
+                    >
+                      {t("common.cancel")}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

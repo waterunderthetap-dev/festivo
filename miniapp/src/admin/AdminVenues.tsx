@@ -26,6 +26,7 @@ const LANG_LABEL: Record<Lang, string> = { uz: "UZ", uz_cyrl: "ЎЗ", ru: "RU", 
 /** Локации в админке: создать, закрепить, загрузить фото, удалить. */
 export function AdminVenues() {
   const { t, me } = useStore();
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [items, setItems] = useState<AdminVenue[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<AdminVenue | null>(null);
@@ -99,7 +100,12 @@ export function AdminVenues() {
   };
 
   const remove = async (venue: AdminVenue) => {
-    if (!window.confirm(`${t("common.delete")}: ${venue.name}?`)) return;
+    const key = `venue:${venue.id}`;
+    if (confirmDel !== key) {
+      setConfirmDel(key);
+      return;
+    }
+    setConfirmDel(null);
     await api.deleteVenue(venue.id);
     await load();
   };
@@ -135,8 +141,13 @@ export function AdminVenues() {
               <p className="truncate text-[12px] text-[var(--muted)]">{venue.address || venue.city || ""}</p>
             </button>
             {me?.role === "owner" && (
-              <button onClick={() => void remove(venue)} className="shrink-0 px-2 text-[18px] text-[var(--muted)]">
-                ×
+              <button
+                onClick={() => void remove(venue)}
+                className={`shrink-0 rounded-full px-2 text-[18px] ${
+                  confirmDel === `venue:${venue.id}` ? "bg-red-500/20 px-3 text-[12px] font-semibold text-red-400" : "text-[var(--muted)]"
+                }`}
+              >
+                {confirmDel === `venue:${venue.id}` ? t("admin.confirmDelete") : "×"}
               </button>
             )}
           </div>
