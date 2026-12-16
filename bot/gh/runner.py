@@ -1017,8 +1017,12 @@ def setup(bot: Bot) -> None:
             {"command": "help", "description": "What the bot can do"},
         ],
     }
+    # команды по умолчанию: без них у клиента с другим языком список команд пустой
+    bot.call("setMyCommands", {"commands": commands["ru"]})
     for lang, items in commands.items():
         bot.call("setMyCommands", {"commands": items, "language_code": lang})
+    # на случай, если на боте остался старый webhook: иначе getUpdates получает 409
+    bot.call("deleteWebhook", {"drop_pending_updates": False})
 
 
 def run(max_seconds: int = 0) -> None:

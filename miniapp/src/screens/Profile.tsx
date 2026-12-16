@@ -174,7 +174,10 @@ export function Profile() {
             className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:opacity-70"
           >
             <InstagramIcon size={20} />
-            <span className="flex-1 text-[15px] font-medium">{t("about.instagram")}</span>
+            <span className="flex-1">
+              <span className="block text-[15px] font-medium">{t("about.instagram")}</span>
+              <span className="block text-[12px] text-[color:var(--muted)]">@zalatie_uz</span>
+            </span>
             <span className="text-[color:var(--muted)]">›</span>
           </button>
         )}
@@ -184,7 +187,10 @@ export function Profile() {
             className="flex w-full items-center gap-3 border-t border-[var(--glass-border)] px-4 py-3.5 text-left active:opacity-70"
           >
             <TelegramIcon size={20} />
-            <span className="flex-1 text-[15px] font-medium">{t("about.telegramGroup")}</span>
+            <span className="flex-1">
+              <span className="block text-[15px] font-medium">{t("about.telegramGroup")}</span>
+              <span className="block text-[12px] text-[color:var(--muted)]">@zalatie</span>
+            </span>
             <span className="text-[color:var(--muted)]">›</span>
           </button>
         )}

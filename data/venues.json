@@ -26,9 +26,9 @@
     "name": "Ilkhom Theatre",
     "city": "Ташкент",
     "address": "Ташкент, Юнусабад, Пахтакорская 5",
-    "lat": 39.6542,
-    "lng": 66.9597,
-    "cover_url": "img/registon.webp",
+    "lat": 41.345,
+    "lng": 69.2846,
+    "cover_url": "img/jazz.webp",
     "description": {
       "ru": "Камерный театр в центре Ташкента: сцена на 300 мест, живой звук и близко к артистам.",
       "uz": "Toshkent markazidagi kamera teatr: 300 o'rinli sahna, jonli ovoz va artistlarga yaqin.",
