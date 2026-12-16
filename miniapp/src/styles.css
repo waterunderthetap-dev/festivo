@@ -223,7 +223,9 @@ html[data-theme="light"] body::before {
 }
 
 .enter {
-  animation: enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* backwards: после анимации трансформация снимается,
+     иначе fixed-элементы внутри считают точкой отсчёта карточку, а не экран */
+  animation: enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes page-in {
@@ -238,7 +240,7 @@ html[data-theme="light"] body::before {
 }
 
 .page-enter {
-  animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes pop-in {
@@ -253,7 +255,7 @@ html[data-theme="light"] body::before {
 }
 
 .pop-enter {
-  animation: pop-in 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation: pop-in 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,7 @@
 /** Нижняя шторка: содержимое прокручивается до конца, закрывается свайпом за ручку. */
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 interface Props {
   open: boolean;
@@ -12,7 +13,8 @@ interface Props {
 export function Sheet({ open, onClose, children, title }: Props) {
   const dragControls = useDragControls();
 
-  return (
+  // Портал в body: шторка всегда считается от экрана, а не от анимированного контейнера
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -56,6 +58,7 @@ export function Sheet({ open, onClose, children, title }: Props) {
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
