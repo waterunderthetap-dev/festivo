@@ -435,7 +435,7 @@ export const staticApi = {
         remote = (Array.isArray(issued) ? issued : [])
           .filter((row) => Number(row.buyer) === buyer)
           .map((row, index) => ({
-            id: index + 1,
+            id: 100000 + index,  // свой диапазон: иначе ключи совпадают с локальными билетами и React склеивает карточки
             token: row.code,
             status: (row.status as Ticket["status"]) ?? "active",
             event_id: Number(row.event_id ?? 0),
