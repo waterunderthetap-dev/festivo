@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { pluralEvents } from "../i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api } from "../api";
@@ -11,7 +12,7 @@ import type { EventItem, Venue } from "../types";
 
 /** Локации: закреплённые площадки сверху, у каждой — свои события. */
 export function Locations() {
-  const { t, settings } = useStore();
+  const { t, lang, settings } = useStore();
   const accent = settings?.accent_color ?? "#0A84FF";
   const [venues, setVenues] = useState<Venue[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -83,7 +84,7 @@ export function Locations() {
                   <p className="truncate text-[12px] text-white/75">{venue.address || venue.city || ""}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white">
-                  {venue.events_count} {t("loc.events")}
+                  {pluralEvents(lang, venue.events_count)}
                 </span>
               </div>
             </div>

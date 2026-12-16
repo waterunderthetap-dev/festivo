@@ -299,6 +299,20 @@ const D: Record<string, [string, string, string, string]> = {
   "ab.queued": ["Navbatga qo'yildi", "Навбатга қўйилди", "В очереди на отправку", "Queued"],
 };
 
+/** Правильное склонение: 1 событие / 2 события / 5 событий. */
+export function pluralEvents(lang: Lang, count: number): string {
+  const n = Math.abs(count);
+  if (lang === "en") return `${n} ${n === 1 ? "event" : "events"}`;
+  if (lang === "uz") return `${n} tadbir`;
+  if (lang === "uz_cyrl") return `${n} тадбир`;
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${n} событий`;
+  if (mod10 === 1) return `${n} событие`;
+  if (mod10 >= 2 && mod10 <= 4) return `${n} события`;
+  return `${n} событий`;
+}
+
 export function translate(lang: Lang, key: string): string {
   const row = D[key];
   if (!row) return key;
