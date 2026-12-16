@@ -1,0 +1,40 @@
+{
+  "brand_name": "Festivo",
+  "accent_color": "#0A84FF",
+  "logo_url": null,
+  "welcome_text": {
+    "uz": "Festival va konsertlarga chiptalar bir joyda.",
+    "uz_cyrl": "Фестивал ва концертларга чипталар бир жойда.",
+    "ru": "Билеты на фестивали и концерты в одном месте.",
+    "en": "Tickets to festivals and concerts in one place."
+  },
+  "instagram_url": "https://instagram.com/festivo",
+  "telegram_group_url": "https://t.me/zalatie",
+  "telegram_channel_url": null,
+  "support_contact": "@zalatie_bot",
+  "creator": {
+    "name": "Dravshan",
+    "role": "Founder & Product",
+    "photo_url": null,
+    "instagram_url": "https://instagram.com/dravshan",
+    "telegram_url": "https://t.me/dravshan",
+    "bio": {
+      "ru": "Делаю Festivo: билеты на фестивали без посредников и очередей.",
+      "uz": "Festivo: vositachilarsiz festival chiptalari.",
+      "uz_cyrl": "Festivo: воситачиларсиз фестивал чипталари.",
+      "en": "Building Festivo."
+    }
+  },
+  "about_text": {
+    "uz": "Festivo O'zbekiston festivallari, konsertlari va kechalarini bir ilovada jamlaydi.",
+    "uz_cyrl": "Festivo Ўзбекистон фестиваллари, концертлари ва кечаларини бир иловада жамлайди.",
+    "ru": "Festivo собирает фестивали, концерты и вечеринки Узбекистана в одном приложении: выбор, оплата и QR-билет за минуту.",
+    "en": "Festivo brings festivals and concerts together in one app."
+  },
+  "payments_note": "Перевод на карту, затем загрузка чека.",
+  "card_number": "8600 0000 0000 0000",
+  "card_holder": "FESTIVO MCHJ",
+  "terms_url": null,
+  "mode": "github",
+  "bot_username": "zalatie_bot"
+}

@@ -1,0 +1,90 @@
+# Продакшн: образы собираются в CI и приезжают на сервер готовыми.
+name: festivo
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: festivo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: festivo
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U festivo -d festivo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: ${APP_IMAGE:?set APP_IMAGE}
+    restart: always
+    env_file: [.env]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    volumes:
+      - media_data:/data/media
+    expose: ["8080"]
+
+  bot:
+    image: ${APP_IMAGE:?set APP_IMAGE}
+    restart: always
+    env_file: [.env]
+    command: ["python", "-m", "bot.bot"]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - media_data:/data/media
+    expose: ["8081"]
+    healthcheck:
+      disable: true
+
+  worker:
+    image: ${APP_IMAGE:?set APP_IMAGE}
+    restart: always
+    env_file: [.env]
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - media_data:/data/media
+    healthcheck:
+      disable: true
+
+  miniapp:
+    image: ${WEB_IMAGE:?set WEB_IMAGE}
+    restart: always
+    expose: ["80"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, bot, miniapp]
+
+volumes:
+  db_data:
+  redis_data:
+  media_data:
+  caddy_data:
+  caddy_config:

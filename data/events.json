@@ -1,0 +1,189 @@
+[
+  {
+    "id": 1,
+    "slug": "navruz-fest",
+    "category": "festival",
+    "title": {
+      "uz": "Navro'z Fest 2027",
+      "uz_cyrl": "Наврўз Фест 2027",
+      "ru": "Навруз Фест 2027",
+      "en": "Navruz Fest 2027"
+    },
+    "description": {
+      "ru": "Большой весенний фестиваль: музыка, еда и ремёсла со всей страны.",
+      "uz": "Bahorgi katta festival: musiqa, taom va hunarmandchilik.",
+      "en": "A big spring festival with music, food and crafts."
+    },
+    "program": {
+      "ru": "12:00 открытие\n15:00 хедлайнер\n21:00 салют"
+    },
+    "venue_name": "Humo Arena",
+    "address": "Ташкент, Чиланзар",
+    "lat": 41.2995,
+    "lng": 69.2401,
+    "starts_at": "2027-01-06T11:34:31.138301+00:00",
+    "ends_at": null,
+    "status": "published",
+    "cover_url": null,
+    "gallery": [],
+    "video_url": null,
+    "currency": "UZS",
+    "is_featured": true,
+    "ticket_types": [
+      {
+        "id": 1,
+        "title": {
+          "ru": "Standard",
+          "uz": "Standard",
+          "en": "Standard",
+          "uz_cyrl": "Standard"
+        },
+        "price": 99000,
+        "price_regular": 150000,
+        "is_early": true,
+        "early_until": "2026-12-21T11:34:31.140720+00:00",
+        "currency": "UZS",
+        "available": 499,
+        "quantity": 500,
+        "max_per_user": 8,
+        "is_active": true
+      },
+      {
+        "id": 2,
+        "title": {
+          "ru": "VIP",
+          "uz": "VIP",
+          "en": "VIP",
+          "uz_cyrl": "VIP"
+        },
+        "price": 450000,
+        "price_regular": 450000,
+        "is_early": false,
+        "early_until": null,
+        "currency": "UZS",
+        "available": 80,
+        "quantity": 80,
+        "max_per_user": 8,
+        "is_active": true
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "silk-road-jazz",
+    "category": "concert",
+    "title": {
+      "uz": "Silk Road Jazz",
+      "uz_cyrl": "Силк Роуд Жаз",
+      "ru": "Silk Road Jazz",
+      "en": "Silk Road Jazz"
+    },
+    "description": {
+      "ru": "Джазовый вечер под открытым небом в Самарканде.",
+      "uz": "Samarqandda ochiq osmon ostida jaz kechasi.",
+      "en": "An open-air jazz night in Samarkand."
+    },
+    "program": {
+      "ru": "19:00 сбор гостей\n20:00 квартет\n22:00 джем-сейшн"
+    },
+    "venue_name": "Registon",
+    "address": "Самарканд",
+    "lat": 39.6542,
+    "lng": 66.9597,
+    "starts_at": "2027-01-20T11:34:31.143393+00:00",
+    "ends_at": null,
+    "status": "published",
+    "cover_url": null,
+    "gallery": [],
+    "video_url": null,
+    "currency": "UZS",
+    "is_featured": true,
+    "ticket_types": [
+      {
+        "id": 3,
+        "title": {
+          "ru": "Standard",
+          "uz": "Standard",
+          "en": "Standard",
+          "uz_cyrl": "Standard"
+        },
+        "price": 220000,
+        "price_regular": 220000,
+        "is_early": false,
+        "early_until": null,
+        "currency": "UZS",
+        "available": 300,
+        "quantity": 300,
+        "max_per_user": 8,
+        "is_active": true
+      },
+      {
+        "id": 4,
+        "title": {
+          "ru": "Group (4)",
+          "uz": "Group (4)",
+          "en": "Group (4)",
+          "uz_cyrl": "Group (4)"
+        },
+        "price": 700000,
+        "price_regular": 700000,
+        "is_early": false,
+        "early_until": null,
+        "currency": "UZS",
+        "available": 40,
+        "quantity": 40,
+        "max_per_user": 8,
+        "is_active": true
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "tech-night",
+    "category": "conference",
+    "title": {
+      "uz": "Tech Night Tashkent",
+      "uz_cyrl": "Тех Найт Тошкент",
+      "ru": "Tech Night Tashkent",
+      "en": "Tech Night Tashkent"
+    },
+    "description": {
+      "ru": "Ночная конференция про продукт, дизайн и инженерию."
+    },
+    "program": {
+      "ru": "18:00 регистрация\n19:00 доклады\n23:00 нетворкинг"
+    },
+    "venue_name": "IT Park",
+    "address": "Ташкент, Мирзо Улугбек",
+    "lat": 41.3385,
+    "lng": 69.3345,
+    "starts_at": "2026-12-28T11:34:31.147388+00:00",
+    "ends_at": null,
+    "status": "published",
+    "cover_url": null,
+    "gallery": [],
+    "video_url": null,
+    "currency": "UZS",
+    "is_featured": false,
+    "ticket_types": [
+      {
+        "id": 5,
+        "title": {
+          "ru": "Standard",
+          "uz": "Standard",
+          "en": "Standard",
+          "uz_cyrl": "Standard"
+        },
+        "price": 90000,
+        "price_regular": 90000,
+        "is_early": false,
+        "early_until": null,
+        "currency": "UZS",
+        "available": 200,
+        "quantity": 200,
+        "max_per_user": 8,
+        "is_active": true
+      }
+    ]
+  }
+]

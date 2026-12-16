@@ -1,0 +1,60 @@
+name: Pages
+
+# Приложение на GitHub Pages: статика, без сервера и без внешних сервисов.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "miniapp/**"
+      - "data/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: miniapp/package-lock.json
+
+      - name: Установка зависимостей
+        working-directory: miniapp
+        run: npm ci
+
+      - name: Сборка Mini App (режим GitHub)
+        working-directory: miniapp
+        run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_DATA_MODE: static
+
+      - name: Данные рядом с приложением
+        run: cp -r data miniapp/dist/data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: miniapp/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

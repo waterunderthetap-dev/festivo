@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Tests
+        working-directory: backend
+        run: python -m pytest -q
+
+  miniapp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        working-directory: miniapp
+        run: npm install --no-audit --no-fund
+      - name: Typecheck and build
+        working-directory: miniapp
+        run: npm run build
+
+  github-mode:
+    # Режим «только GitHub»: статика собирается, данные валидны, бот проходит тесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: miniapp/package-lock.json
+
+      - name: Mini App в статическом режиме
+        working-directory: miniapp
+        run: |
+          npm ci
+          npm run build -- --base=/
+        env:
+          VITE_DATA_MODE: static
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Тесты бота GitHub-режима
+        run: |
+          pip install --quiet pytest httpx
+          python -m pytest tests -q

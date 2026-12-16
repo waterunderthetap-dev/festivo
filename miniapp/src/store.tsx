@@ -1,0 +1,147 @@
+/** Глобальное состояние: пользователь, настройки бренда, язык, тема. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+
+import { api, setApiLang } from "./api";
+import { makeT } from "./i18n";
+import { inTelegram, initTelegram, tg } from "./tg";
+import type { BrandSettings, Lang, Me, Subscription } from "./types";
+
+export type Theme = "dark" | "light";
+
+interface Store {
+  me: Me | null;
+  settings: BrandSettings | null;
+  providers: string[];
+  lang: Lang;
+  theme: Theme;
+  loading: boolean;
+  error: string | null;
+  subscription: Subscription | null;
+  refreshSubscription: (next?: Subscription) => Promise<void>;
+  t: (key: string) => string;
+  setLang: (lang: Lang) => void;
+  setTheme: (theme: Theme) => void;
+  refresh: () => Promise<void>;
+}
+
+const StoreContext = createContext<Store | null>(null);
+
+const FALLBACK_SETTINGS: BrandSettings = {
+  brand_name: "Festivo",
+  accent_color: "#0A84FF",
+  logo_url: null,
+  support_contact: "",
+  support_url: null,
+  payments_note: "",
+  card_number: "",
+  card_holder: "",
+  enabled_providers: ["manual"],
+  terms_url: null,
+  welcome_text: {},
+  instagram_url: null,
+  telegram_group_url: null,
+  telegram_channel_url: null,
+  subscription_gate: true,
+  mode: "server",
+  bot_username: null,
+  about_text: {},
+  creator: { name: null, role: null, photo_url: null, instagram_url: null, telegram_url: null, bio: {} },
+};
+
+function detectLang(): Lang {
+  const fromTg = tg?.initDataUnsafe?.user?.language_code ?? "";
+  if (fromTg.startsWith("ru")) return "ru";
+  if (fromTg.startsWith("en")) return "en";
+  return "uz";
+}
+
+function applyTheme(theme: Theme, accent: string): void {
+  const background = theme === "dark" ? "#07070b" : "#eef0f5";
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.setProperty("--accent", accent);
+  document.documentElement.style.setProperty("--accent-soft", `${accent}29`);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+  // Шапка Telegram в тон теме приложения
+  tg?.setHeaderColor?.(background);
+  tg?.setBackgroundColor?.(background);
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [me, setMe] = useState<Me | null>(null);
+  const [settings, setSettings] = useState<BrandSettings | null>(null);
+  const [providers, setProviders] = useState<string[]>(["manual"]);
+  const [lang, setLangState] = useState<Lang>(detectLang);
+  const [theme, setThemeState] = useState<Theme>(tg?.colorScheme === "light" ? "light" : "dark");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.session();
+      setMe(data.me);
+      setSettings({ ...FALLBACK_SETTINGS, ...(data.settings as Partial<BrandSettings>) });
+      setProviders(data.providers);
+      setSubscription(data.subscription ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "network error");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    initTelegram();
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    setApiLang(lang);
+  }, [lang]);
+
+  useEffect(() => {
+    applyTheme(theme, settings?.accent_color ?? "#0A84FF");
+  }, [theme, settings?.accent_color]);
+
+  const refreshSubscription = useCallback(async (next?: Subscription) => {
+    const value = next ?? (await api.checkSubscription());
+    setSubscription(value);
+  }, []);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    setApiLang(next);
+  }, []);
+
+  const value = useMemo<Store>(
+    () => ({
+      me,
+      settings,
+      providers,
+      lang,
+      theme,
+      loading,
+      error,
+      subscription,
+      refreshSubscription,
+      t: makeT(lang),
+      setLang,
+      setTheme: setThemeState,
+      refresh,
+    }),
+    [me, settings, providers, lang, theme, loading, error, subscription, refreshSubscription, setLang, refresh],
+  );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): Store {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  return ctx;
+}
+
+export const isBrowserPreview = !inTelegram;

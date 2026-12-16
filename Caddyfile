@@ -1,0 +1,26 @@
+# Автоматический HTTPS: сертификат Let's Encrypt выдаётся сам.
+# Домен берётся из .env (DOMAIN). Для localhost будет self-signed.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle /media/* {
+		reverse_proxy api:8080
+	}
+
+	handle /webhook/* {
+		reverse_proxy bot:8081
+	}
+
+	handle {
+		reverse_proxy miniapp:80
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

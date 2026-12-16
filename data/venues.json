@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Humo Arena",
+    "city": "Ташкент",
+    "address": "Чиланзар, 1-й квартал",
+    "lat": 41.2995,
+    "lng": 69.2401,
+    "cover_url": null,
+    "description": {
+      "ru": "Главная арена страны: 12 000 мест, свет и звук уровня стадиона.",
+      "uz": "Mamlakatning asosiy arenasi: 12 000 o'rin.",
+      "uz_cyrl": "Мамлакатнинг асосий аренаси: 12 000 ўрин.",
+      "en": "The country's main arena."
+    },
+    "is_pinned": true
+  },
+  {
+    "id": 2,
+    "name": "Registon",
+    "city": "Самарканд",
+    "address": "Регистан, 5",
+    "lat": 39.6542,
+    "lng": 66.9597,
+    "cover_url": null,
+    "description": {
+      "ru": "Открытая сцена под открытым небом в историческом центре.",
+      "uz": "Tarixiy markazda ochiq osmon ostidagi sahna.",
+      "uz_cyrl": "Тарихий марказда очик осмон остидаги саҳна.",
+      "en": "Open-air stage in the old town."
+    },
+    "is_pinned": true
+  },
+  {
+    "id": 3,
+    "name": "IT Park",
+    "city": "Ташкент",
+    "address": "Мирзо Улугбек, Буюк Ипак Йули 15",
+    "lat": 41.3234,
+    "lng": 69.3316,
+    "cover_url": null,
+    "description": {
+      "ru": "Индустриальное пространство для конференций и ночных шоу.",
+      "uz": "Konferensiya va tungi shoular uchun industriya maydoni.",
+      "uz_cyrl": "Конференция ва тунги шоулар учун индустрия майдони.",
+      "en": "Industrial space for conferences."
+    },
+    "is_pinned": false
+  }
+]
