@@ -737,7 +737,6 @@ def handle_callback(bot: Bot, call: dict) -> None:
                             rows.append({
                                 "code": code,
                                 "buyer": int(buyer_id),
-                                "buyer_name": str(buyer_name),
                                 "event_id": int(event_id),
                                 "event_title": pick(event.get("title"), "ru"),
                                 "starts_at": event.get("starts_at"),
