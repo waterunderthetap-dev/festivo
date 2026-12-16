@@ -63,6 +63,7 @@ interface EventForm {
   cover_url: string;
   video_url: string;
   price: number;
+  types: { id: number; price: number }[];
   is_featured: boolean;
 }
 
@@ -80,6 +81,7 @@ function toForm(event: RawEvent): EventForm {
     cover_url: event.cover_url ?? "",
     video_url: event.video_url ?? "",
     price: event.ticket_types?.[0]?.price ?? 0,
+    types: (event.ticket_types ?? []).map((type) => ({ id: type.id, price: type.price })),
     is_featured: event.is_featured,
   };
 }
@@ -96,6 +98,7 @@ function emptyForm(): EventForm {
     cover_url: "",
     video_url: "",
     price: 0,
+    types: [],
     is_featured: false,
   };
 }
@@ -165,7 +168,10 @@ export function AdminStatic() {
       cover_url: form.cover_url || undefined,
       video_url: form.video_url || undefined,
       is_featured: form.is_featured,
-      ticket_types: [{ id: 1, title: { ru: "Standard", uz: "Standard" }, price: Number(form.price) || 0 }],
+      ticket_types:
+        form.types.length > 0
+          ? form.types.map((type, index) => (index === 0 ? { id: type.id, price: Number(form.price) || 0 } : { id: type.id, price: type.price }))
+          : [{ id: 1, title: { ru: "Standard", uz: "Standard" }, price: Number(form.price) || 0 }],
     };
     submit("event.save", { event });
     setForm(null);

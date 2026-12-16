@@ -75,25 +75,28 @@ def apply_event_save(events: list[dict], payload: dict) -> tuple[list[dict], str
     if not isinstance(ticket_types, list) or not ticket_types:
         ticket_types = (existing or {}).get("ticket_types") or []
 
+    old_types = {_int(item.get("id")): item for item in ((existing or {}).get("ticket_types") or []) if isinstance(item, dict)}
     cleaned_types = []
     for index, item in enumerate(ticket_types):
         if not isinstance(item, dict):
             continue
-        cleaned_types.append(
-            {
-                "id": _int(item.get("id"), index + 1),
-                "title": _dict(item.get("title")) or {"ru": "Standard"},
-                "price": max(0, _int(item.get("price"))),
-                "price_regular": max(0, _int(item.get("price_regular"))) or None,
-                "is_early": bool(item.get("is_early")),
-                "early_until": item.get("early_until") or None,
-                "currency": _text(item.get("currency"), 8) or "UZS",
-                "available": max(0, _int(item.get("available"))),
-                "quantity": max(0, _int(item.get("quantity"))),
-                "max_per_user": max(1, _int(item.get("max_per_user"), 6)),
-                "is_active": bool(item.get("is_active", True)),
-            }
-        )
+        type_id = _int(item.get("id"), index + 1)
+        # тип билета пришёл частично (например, только цена) — остальное берём из файла
+        old = old_types.get(type_id, {})
+        merged_type = {
+            "id": type_id,
+            "title": _dict(item.get("title")) or _dict(old.get("title")) or {"ru": "Standard"},
+            "price": max(0, _int(item.get("price", old.get("price")))),
+            "price_regular": max(0, _int(item.get("price_regular", old.get("price_regular")))) or None,
+            "is_early": bool(item.get("is_early", old.get("is_early"))),
+            "early_until": item.get("early_until", old.get("early_until")) or None,
+            "currency": _text(item.get("currency") or old.get("currency"), 8) or "UZS",
+            "available": max(0, _int(item.get("available", old.get("available")))),
+            "quantity": max(0, _int(item.get("quantity", old.get("quantity")))),
+            "max_per_user": max(1, _int(item.get("max_per_user", old.get("max_per_user")), 6)),
+            "is_active": bool(item.get("is_active", old.get("is_active", True))),
+        }
+        cleaned_types.append(merged_type)
     if not cleaned_types:
         raise PatchError("Нужен хотя бы один тип билета")
 

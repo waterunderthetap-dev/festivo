@@ -103,3 +103,23 @@ def test_settings_keep_untouched_keys():
 def test_unknown_op_is_rejected():
     with pytest.raises(data_store.PatchError):
         data_store.apply_op("drop.database", {}, [], [], {})
+
+
+def test_price_change_keeps_other_ticket_types():
+    """Правка цены не должна стирать VIP и остатки мест."""
+    events = [event(1, ticket_types=[
+        {"id": 1, "title": {"ru": "Standard"}, "price": 99000, "available": 500, "quantity": 500, "max_per_user": 6},
+        {"id": 2, "title": {"ru": "VIP"}, "price": 350000, "available": 50, "quantity": 50, "max_per_user": 4},
+    ])]
+    result = data_store.apply_op(
+        "event.save",
+        {"event": {"id": 1, "title": {"ru": "Фест"}, "starts_at": "2027-01-01T18:00:00+00:00",
+                   "ticket_types": [{"id": 1, "price": 123000}, {"id": 2, "price": 350000}]}},
+        events, [], {},
+    )
+    types = result["events"][0]["ticket_types"]
+    assert [t["id"] for t in types] == [1, 2]
+    assert types[0]["price"] == 123000
+    assert types[0]["available"] == 500
+    assert types[1]["title"]["ru"] == "VIP"
+    assert types[1]["available"] == 50
