@@ -102,10 +102,14 @@ const D: Record<string, [string, string, string, string]> = {
   "scan.hint": ["QR kodni kamera bilan skanerlang", "QR кодни камера билан сканерланг", "Наведите камеру на QR-код", "Point the camera at the QR code"],
   "scan.allow": ["Kamerani yoqish", "Камерани ёқиш", "Включить камеру", "Enable camera"],
   "scan.manual": ["Kodni qo'lda kiritish", "Кодни қўлда киритиш", "Ввести код вручную", "Enter code manually"],
+  "scan.sent": ["Botga yuborildi. Javob chatda.", "Ботга юборилди. Жавоб чатда.", "Отправлено боту. Ответ придёт в чат.", "Sent to the bot. The answer arrives in chat."],
+  "scan.peek": ["Tekshirish", "Текшириш", "Проверить", "Check"],
+  "scan.let": ["O'tkazish", "Ўтказиш", "Пропустить", "Let in"],
+  "scan.where": ["Natija bot chatida: kim, qaysi tadbir, nechta joy qoldi.", "Натижа бот чатида: ким, қайси тадбир, нечта жой қолди.", "Результат придёт в чат бота: кто, какое событие, сколько мест осталось.", "The result arrives in the bot chat: who, which event, seats left."],
   "scan.ok": ["Kirish mumkin", "Кириш мумкин", "Вход разрешён", "Entry allowed"],
   "scan.used": ["Allaqachon ishlatilgan", "Аллақачон ишлатилган", "Уже использован", "Already used"],
   "scan.invalid": ["Chipta topilmadi", "Чипта топилмади", "Билет не найден", "Ticket not found"],
-  "scan.noQr": ["Brauzer QR ni o'zi skanerlay olmaydi. Kodni qo'lda kiriting.", "Браузер QR ни ўзи сканерлай олмайди. Кодни қўлда киритинг.", "Браузер не сканирует QR сам. Введите код вручную.", "This browser cannot scan QR. Enter the code manually."],
+  "scan.noQr": ["Telegram yangilang yoki kodni qo'lda kiriting.", "Telegram янгиланг ёки кодни қўлда киритинг.", "Обновите Telegram или введите код вручную.", "Update Telegram or enter the code manually."],
   "scan.noCamera": ["Kameraga ruxsat yo'q. Ruxsat bering yoki kodni qo'lda kiriting.", "Камерага рухсат йўқ. Рухсат беринг ёки кодни қўлда киритинг.", "Нет доступа к камере. Разрешите камеру или введите код вручную.", "No camera access. Allow the camera or enter the code manually."],
   // ------------------------------------------------------------- админ
   "admin.venues": ["Joylar", "Жойлар", "Локации", "Locations"],
@@ -226,6 +230,11 @@ const D: Record<string, [string, string, string, string]> = {
   "community.text": ["E'lonlar, savollar va yangiliklar — guruhda.", "Эълонлар, саволлар ва янгиликлар — гуруҳда.", "Анонсы, вопросы и новости — в группе.", "Announcements, questions and news in the group."],
   "community.join": ["Guruhga qo'shilish", "Гуруҳга қўшилиш", "Вступить в группу", "Join the group"],
   // ------------------------------------------------------------- админка
+  "event.good": ["Bilish foydali", "Билиш фойдали", "Полезно знать", "Good to know"],
+  "cat.festival": ["Festival", "Фестиваль", "Фестиваль", "Festival"],
+  "cat.concert": ["Konsert", "Концерт", "Концерт", "Concert"],
+  "cat.conference": ["Konferensiya", "Конференция", "Конференция", "Conference"],
+  "cat.party": ["Kecha", "Кеча", "Вечеринка", "Party"],
   "ad.title": ["Boshqaruv", "Бошқарув", "Админка", "Admin"],
   "ad.events": ["Tadbirlar", "Тадбирлар", "События", "Events"],
   "ad.venues": ["Joylar", "Жойлар", "Локации", "Venues"],
@@ -311,6 +320,19 @@ export function pluralEvents(lang: Lang, count: number): string {
   if (mod10 === 1) return `${n} событие`;
   if (mod10 >= 2 && mod10 <= 4) return `${n} события`;
   return `${n} событий`;
+}
+
+/** Остаток мест: 1 место / 2 места / 5 мест. */
+export function pluralSeats(lang: Lang, count: number): string {
+  const n = Math.abs(count);
+  if (lang === "en") return `${n} ${n === 1 ? "seat" : "seats"}`;
+  if (lang === "uz") return `${n} ta joy`;
+  if (lang === "uz_cyrl") return `${n} та жой`;
+  const mod100 = n % 100, mod10 = n % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${n} мест`;
+  if (mod10 === 1) return `${n} место`;
+  if (mod10 >= 2 && mod10 <= 4) return `${n} места`;
+  return `${n} мест`;
 }
 
 export function translate(lang: Lang, key: string): string {

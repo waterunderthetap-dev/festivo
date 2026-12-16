@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
 
       - name: Зависимости
-        run: pip install --quiet httpx
+        run: pip install --quiet httpx segno pillow
 
       - name: Бот
         env:

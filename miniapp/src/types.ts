@@ -8,6 +8,7 @@ export interface Me {
   language: Lang;
   role: "owner" | "manager" | "scanner" | "user";
   is_admin: boolean;
+  is_scanner?: boolean;
   is_staff: boolean;
   avatar: string | null;
 }
@@ -91,6 +92,7 @@ export interface EventItem {
   title: string;
   description: string;
   program: string;
+  tips?: string;
   category: string;
   venue_name: string | null;
   address: string | null;

@@ -31,6 +31,19 @@ class Repo:
             "X-GitHub-Api-Version": "2022-11-28",
         }
 
+    def ensure_branch(self, name: str, source: str = "main") -> None:
+        """Создаёт ветку для приватных данных, если её ещё нет."""
+        have = self.client.get(f"{API}/repos/{self.slug}/git/ref/heads/{name}")
+        if have.status_code == 200:
+            return
+        base = self.client.get(f"{API}/repos/{self.slug}/git/ref/heads/{source}")
+        if base.status_code >= 400:
+            raise GithubError(f"ветка {source}: {base.status_code}")
+        sha = base.json()["object"]["sha"]
+        made = self.client.post(f"{API}/repos/{self.slug}/git/refs", json={"ref": f"refs/heads/{name}", "sha": sha})
+        if made.status_code >= 400 and made.status_code != 422:
+            raise GithubError(f"создание ветки {name}: {made.status_code}")
+
     @property
     def ready(self) -> bool:
         return bool(self.token and self.slug)

@@ -30,17 +30,26 @@ const MONTHS: Record<string, string[]> = {
 };
 
 /** Своё форматирование: не зависим от ICU-локалей в вебвью Telegram. */
+/** Все события проходят в Узбекистане: показываем ташкентское время на любом устройстве. */
+const TZ = "Asia/Tashkent";
+
+function tashkentParts(date: Date): { day: number; month: number; year: number; hours: string; minutes: string } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ, day: "numeric", month: "numeric", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "0";
+  return { day: Number(get("day")), month: Number(get("month")) - 1, year: Number(get("year")), hours: get("hour"), minutes: get("minute") };
+}
+
 export function formatDate(iso: string | null, lang: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   const months = MONTHS[lang] ?? MONTHS.ru;
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const withYear = date.getFullYear() !== new Date().getFullYear();
-  return `${day} ${month}${withYear ? ` ${date.getFullYear()}` : ""}, ${hours}:${minutes}`;
+  const p = tashkentParts(date);
+  const withYear = p.year !== tashkentParts(new Date()).year;
+  return `${p.day} ${months[p.month]}${withYear ? ` ${p.year}` : ""}, ${p.hours}:${p.minutes}`;
 }
 
 export function formatMoney(amount: number, currency = "UZS"): string {

@@ -7,6 +7,7 @@ import { TelegramIcon } from "../components/SocialIcons";
 import { EventCardSkeleton } from "../components/Skeleton";
 import { formatDate, formatMoney } from "../hooks";
 import { useNav } from "../nav";
+import { pluralSeats } from "../i18n";
 import { useStore } from "../store";
 import { openLink } from "../tg";
 import type { EventItem } from "../types";
@@ -115,7 +116,7 @@ export function Home() {
               className="chip press"
               style={category === item ? { background: "var(--accent)", color: "#fff", borderColor: "transparent" } : undefined}
             >
-              {item === "all" ? t("common.all") : item}
+              {item === "all" ? t("common.all") : t(`cat.${item}`)}
             </button>
           ))}
         </div>
@@ -185,7 +186,7 @@ export function Home() {
                     )}
                     <span>·</span>
                     <span>
-                      {event.available_total} {t("common.places")}
+                      {pluralSeats(lang, event.available_total)}
                     </span>
                   </div>
                 </div>

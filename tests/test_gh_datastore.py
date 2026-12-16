@@ -123,3 +123,25 @@ def test_price_change_keeps_other_ticket_types():
     assert types[0]["available"] == 500
     assert types[1]["title"]["ru"] == "VIP"
     assert types[1]["available"] == 50
+
+
+def test_admin_edit_keeps_program_tips_and_translated_address():
+    """Правка цены не стирает программу, подсказки, переводы адреса и обложку."""
+    rich = event(
+        1,
+        program={"ru": "14:00 Открытие", "uz": "14:00 Ochilish"},
+        tips={"ru": "Вход с 13:00"},
+        address_i18n={"ru": "Ташкент", "uz": "Toshkent"},
+        cover_url="img/navruz.webp",
+        gallery=["img/navruz.webp"],
+        ends_at="2027-03-21T23:00:00+05:00",
+    )
+    result = data_store.apply_op(
+        "event.save",
+        {"event": {"id": 1, "title": {"ru": "Фест"}, "starts_at": "2027-01-01T18:00:00+00:00",
+                   "ticket_types": [{"id": 1, "price": 105000}]}},
+        [rich], [], {},
+    )
+    saved = next(e for e in result["events"] if e["id"] == 1)
+    for key in ("program", "tips", "address_i18n", "cover_url", "gallery", "ends_at"):
+        assert saved[key] == rich[key], key

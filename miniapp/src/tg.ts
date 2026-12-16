@@ -117,3 +117,17 @@ export function bindBackButton(handler: (() => void) | null): () => void {
     button.hide();
   };
 }
+
+
+/** Нативный сканер QR внутри Telegram. Возвращает false, если версия клиента его не умеет. */
+export function scanQr(onCode: (text: string) => void): boolean {
+  const app = (window as unknown as { Telegram?: { WebApp?: { showScanQrPopup?: (p: { text?: string }, cb: (text: string) => boolean | void) => void; closeScanQrPopup?: () => void } } }).Telegram?.WebApp;
+  if (!app?.showScanQrPopup) return false;
+  app.showScanQrPopup({ text: "QR" }, (text: string) => {
+    if (!text) return;
+    onCode(text);
+    app.closeScanQrPopup?.();
+    return true;
+  });
+  return true;
+}

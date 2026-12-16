@@ -10,11 +10,14 @@ import type {
   AdminVenue,
   AdminVenueInput, AdminUser, EventItem, Lang, Me, Order, Promo, ScanResult, Stats, Subscription, Ticket, Venue } from "./types";
 
+import { setStaticLang } from "./apiStatic";
+
 const BASE = "";
 
 let currentLang: Lang = "uz";
 export function setApiLang(lang: Lang): void {
   currentLang = lang;
+  setStaticLang(lang); // статический режим читает тот же язык
 }
 
 function headers(extra?: Record<string, string>): Record<string, string> {

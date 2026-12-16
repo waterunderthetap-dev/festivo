@@ -32,7 +32,7 @@ export function EventScreen({ id }: Props) {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, lang]);
 
   const total = useMemo(() => {
     if (!event) return 0;
@@ -181,6 +181,22 @@ export function EventScreen({ id }: Props) {
               {t("event.program")}
             </h2>
             <div className="glass whitespace-pre-line p-4 text-[15px] leading-relaxed">{event.program}</div>
+          </section>
+        )}
+
+        {event.tips && (
+          <section className="mt-4">
+            <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)]">
+              {t("event.good")}
+            </h2>
+            <div className="glass p-4 text-[14px] leading-relaxed">
+              {event.tips.split(" · ").map((line) => (
+                <p key={line} className="flex gap-2 py-0.5">
+                  <span style={{ color: "var(--accent)" }}>•</span>
+                  <span>{line}</span>
+                </p>
+              ))}
+            </div>
           </section>
         )}
 

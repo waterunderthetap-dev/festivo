@@ -49,7 +49,15 @@ const FALLBACK_SETTINGS: BrandSettings = {
   creator: { name: null, role: null, photo_url: null, instagram_url: null, telegram_url: null, bio: {} },
 };
 
+const LANG_KEY = "festivo_lang";
+
 function detectLang(): Lang {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ru" || saved === "uz" || saved === "uz_cyrl" || saved === "en") return saved;
+  } catch {
+    /* хранилище недоступно: берём язык Telegram */
+  }
   const fromTg = tg?.initDataUnsafe?.user?.language_code ?? "";
   if (fromTg.startsWith("ru")) return "ru";
   if (fromTg.startsWith("en")) return "en";
@@ -71,7 +79,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
   const [providers, setProviders] = useState<string[]>(["manual"]);
-  const [lang, setLangState] = useState<Lang>(detectLang);
+  const [lang, setLangState] = useState<Lang>(() => {
+    const initial = detectLang();
+    setApiLang(initial); // до первого рендера детей, иначе данные придут на чужом языке
+    return initial;
+  });
   const [theme, setThemeState] = useState<Theme>(tg?.colorScheme === "light" ? "light" : "dark");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -112,8 +124,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setLang = useCallback((next: Lang) => {
-    setLangState(next);
     setApiLang(next);
+    setLangState(next);
+    try {
+      localStorage.setItem(LANG_KEY, next);
+    } catch {
+      /* не критично */
+    }
   }, []);
 
   const value = useMemo<Store>(

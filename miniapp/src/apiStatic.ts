@@ -39,6 +39,8 @@ interface RawEvent {
   title: Dict;
   description: Dict;
   program: Dict;
+  tips?: Dict;
+  address_i18n?: Dict;
   venue_name: string | null;
   address: string | null;
   lat: number | null;
@@ -63,7 +65,15 @@ interface RawVenue {
   lng: number | null;
   cover_url: string | null;
   description: Dict;
+  address_i18n?: Dict;
   is_pinned: boolean;
+}
+
+/** Картинки лежат в репозитории рядом с приложением: img/x.webp -> /festivo/img/x.webp. */
+function asset(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (/^(https?:)?\/\//.test(path) || path.startsWith("data:")) return path;
+  return `${BASE}${path.replace(/^\//, "")}`;
 }
 
 function pick(dict: Dict | undefined, lang: Lang): string {
@@ -89,14 +99,15 @@ function toEvent(raw: RawEvent, lang: Lang): EventItem {
     program: pick(raw.program, lang),
     category: raw.category,
     venue_name: raw.venue_name,
-    address: raw.address,
+    address: pick(raw.address_i18n, lang) || raw.address,
     lat: raw.lat,
     lng: raw.lng,
     starts_at: raw.starts_at,
     ends_at: raw.ends_at,
     status: raw.status,
-    cover_url: raw.cover_url,
-    gallery: raw.gallery ?? [],
+    cover_url: asset(raw.cover_url),
+    gallery: (raw.gallery ?? []).map((item) => asset(item) as string),
+    tips: pick(raw.tips, lang),
     video_url: raw.video_url,
     currency: raw.currency,
     is_featured: raw.is_featured,
@@ -130,6 +141,12 @@ export function adminIds(settings: Record<string, unknown> | null): number[] {
   return list.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
 }
 
+export function scannerIds(settings: Record<string, unknown> | null): number[] {
+  const raw = (settings?.scanner_ids ?? []) as unknown;
+  const list = Array.isArray(raw) ? raw : [];
+  return list.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
+}
+
 function meFromTelegram(settings: Record<string, unknown> | null = null): Me {
   const user = tg?.initDataUnsafe?.user;
   // локальный предпросмотр в браузере: имя из переменных сборки
@@ -137,6 +154,7 @@ function meFromTelegram(settings: Record<string, unknown> | null = null): Me {
   const previewHandle = (import.meta.env.VITE_DEV_HANDLE as string | undefined) ?? null;
   const id = user?.id ?? Number((import.meta.env.VITE_DEV_ID as string | undefined) ?? 0);
   const isAdmin = id > 0 && adminIds(settings).includes(id);
+  const isScanner = isAdmin || (id > 0 && scannerIds(settings).includes(id));
   return {
     id,
     username: user?.username ?? previewHandle,
@@ -145,8 +163,9 @@ function meFromTelegram(settings: Record<string, unknown> | null = null): Me {
     language: currentLang,
     role: isAdmin ? "owner" : "user",
     is_admin: isAdmin,
-    is_staff: isAdmin,
-    avatar: null,
+    is_staff: isScanner,
+    is_scanner: isScanner,
+    avatar: (user as { photo_url?: string } | undefined)?.photo_url ?? null,
   };
 }
 
@@ -200,10 +219,10 @@ export const staticApi = {
       id: venue.id,
       name: venue.name,
       city: venue.city,
-      address: venue.address,
+      address: pick(venue.address_i18n, currentLang) || venue.address,
       lat: venue.lat,
       lng: venue.lng,
-      cover_url: venue.cover_url,
+      cover_url: asset(venue.cover_url),
       description: pick(venue.description, currentLang),
       is_pinned: venue.is_pinned,
       events_count: events.filter((event) => event.venue_name === venue.name).length,

@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 
 import { formatDate, formatMoney } from "../hooks";
 import { useNav } from "../nav";
+import { pluralSeats } from "../i18n";
 import { useStore } from "../store";
 import type { EventItem } from "../types";
 
@@ -61,7 +62,7 @@ export function EventCard({ event, index = 0, compact }: Props) {
                 {event.min_price !== null ? `${t("common.from")} ${formatMoney(event.min_price, event.currency)}` : "—"}
               </span>
               <span className="text-[12px] text-[color:var(--muted)]">
-                {event.available_total} {t("common.places")}
+                {pluralSeats(lang, event.available_total)}
               </span>
             </div>
           )}

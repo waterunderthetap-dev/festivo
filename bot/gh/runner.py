@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bot.gh import data_store  # noqa: E402
+from bot.gh import data_store, ticket_image, tickets  # noqa: E402
 from bot.gh.github_api import GithubError, Repo  # noqa: E402
 
 API = "https://api.telegram.org/bot{token}/{method}"
@@ -46,8 +46,22 @@ CHANNELS: list[dict] = json.loads(os.getenv("CHANNELS") or "[]")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "")
 REPO = Repo(GITHUB_TOKEN, GITHUB_REPOSITORY)
+# заказы и имена покупателей лежат в отдельной ветке: она не публикуется на сайт
+PRIVATE = Repo(GITHUB_TOKEN, os.getenv("PRIVATE_REPOSITORY") or GITHUB_REPOSITORY,
+               branch="main" if os.getenv("PRIVATE_REPOSITORY") else "private-data")
+_private_ready = False
+
+
+def private_repo() -> Repo:
+    global _private_ready
+    if not _private_ready and PRIVATE.ready:
+        if PRIVATE.branch != "main":
+            PRIVATE.ensure_branch(PRIVATE.branch)
+        _private_ready = True
+    return PRIVATE
 OWNERS = {int(x) for x in re.findall(r"\d+", os.getenv("OWNER_IDS", ""))}
 ADMINS = {int(x) for x in re.findall(r"\d+", os.getenv("ADMIN_IDS", ""))}
+SCANNERS = {int(x) for x in re.findall(r"\d+", os.getenv("SCANNER_IDS", ""))}
 GROUP_URL = os.getenv("GROUP_URL", "")
 SUBSCRIPTION_GATE = os.getenv("SUBSCRIPTION_GATE", "true").lower() != "false"
 
@@ -72,8 +86,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "reject": "Отклонить",
         "confirmed": "Оплата подтверждена, билет отправлен.",
         "rejected": "Заказ отклонён.",
-        "checked_ok": "✅ Билет действителен. Заказ #{id}",
-        "checked_bad": "❌ Код не найден.",
+        "checked_ok": "✅ Проход разрешён\n\n🎟 {event}\n👤 {buyer}\nПогашено: {took} · осталось мест: {left} из {qty}\nЗаказ #{id}",
+        "checked_peek": "ℹ️ Билет найден\n\n🎟 {event}\n👤 {buyer}\nВсего: {qty} · использовано: {used} · осталось: {left}\nЗаказ #{id}\n\nЧтобы пропустить, отправьте: /in {id}",
+        "checked_used": "⚠️ Билет уже использован\n\n🎟 {event}\n👤 {buyer}\nПогашены все места ({qty}). Заказ #{id}",
+        "checked_bad": "❌ Код не найден. Проверьте код или отправьте /check КОД",
+        "checked_forged": "❌ Подпись не совпала: это не наш билет.",
+        "checked_noaccess": "Проверка билетов доступна только владельцу, админам и контролёрам.",
+        "checked_usage": "Отправьте код билета: /check ABVSFBJW-XXXXXX\nИли только номер заказа: /check ABVSFBJW",
+        "ticket_cap": "🎟 <b>{event}</b>\n{qty} шт. · код <code>{code}</code>",
         "help": "/start — открыть Festivo\n/group — наша группа\n/myid — ваш Telegram ID\n\nНапишите вопрос — админ ответит здесь.",
         "support": "✉️ Сообщение от {user}:\n\n{text}",
         "support_ok": "Передал администратору, ответит здесь.",
@@ -97,8 +117,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "reject": "Rad etish",
         "confirmed": "To'lov tasdiqlandi, chipta yuborildi.",
         "rejected": "Buyurtma rad etildi.",
-        "checked_ok": "✅ Chipta haqiqiy. Buyurtma #{id}",
-        "checked_bad": "❌ Kod topilmadi.",
+        "checked_ok": "✅ O'tish mumkin\n\n🎟 {event}\n👤 {buyer}\nBelgilandi: {took} · qolgan joy: {left} / {qty}\nBuyurtma #{id}",
+        "checked_peek": "ℹ️ Chipta topildi\n\n🎟 {event}\n👤 {buyer}\nJami: {qty} · ishlatilgan: {used} · qolgan: {left}\nBuyurtma #{id}\n\nO'tkazish uchun: /in {id}",
+        "checked_used": "⚠️ Chipta allaqachon ishlatilgan\n\n🎟 {event}\n👤 {buyer}\nBarcha joylar belgilangan ({qty}). Buyurtma #{id}",
+        "checked_bad": "❌ Kod topilmadi. Kodni tekshiring yoki /check KOD yuboring",
+        "checked_forged": "❌ Imzo mos kelmadi: bu bizning chipta emas.",
+        "checked_noaccess": "Chiptalarni tekshirish faqat egasi, adminlar va nazoratchilar uchun.",
+        "checked_usage": "Chipta kodini yuboring: /check ABVSFBJW-XXXXXX\nYoki faqat buyurtma raqami: /check ABVSFBJW",
+        "ticket_cap": "🎟 <b>{event}</b>\n{qty} dona · kod <code>{code}</code>",
         "help": "/start — Festivo'ni ochish\n/group — bizning guruh\n/myid — Telegram ID\n\nSavolingizni yozing — administrator shu yerda javob beradi.",
         "support": "✉️ {user} xabari:\n\n{text}",
         "support_ok": "Administratorga yubordim, shu yerda javob beradi.",
@@ -122,8 +148,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "reject": "Reject",
         "confirmed": "Payment confirmed, ticket sent.",
         "rejected": "Order rejected.",
-        "checked_ok": "✅ Ticket is valid. Order #{id}",
-        "checked_bad": "❌ Code not found.",
+        "checked_ok": "✅ Entry allowed\n\n🎟 {event}\n👤 {buyer}\nRedeemed: {took} · seats left: {left} of {qty}\nOrder #{id}",
+        "checked_peek": "ℹ️ Ticket found\n\n🎟 {event}\n👤 {buyer}\nTotal: {qty} · used: {used} · left: {left}\nOrder #{id}\n\nTo let them in send: /in {id}",
+        "checked_used": "⚠️ Ticket already used\n\n🎟 {event}\n👤 {buyer}\nAll seats redeemed ({qty}). Order #{id}",
+        "checked_bad": "❌ Code not found. Check the code or send /check CODE",
+        "checked_forged": "❌ Signature mismatch: this is not our ticket.",
+        "checked_noaccess": "Ticket checks are for the owner, admins and scanners only.",
+        "checked_usage": "Send a ticket code: /check ABVSFBJW-XXXXXX\nOr just the order number: /check ABVSFBJW",
+        "ticket_cap": "🎟 <b>{event}</b>\n{qty} pcs · code <code>{code}</code>",
         "help": "/start — open Festivo\n/group — our group\n/myid — your Telegram ID\n\nAsk a question — an admin replies here.",
         "support": "✉️ Message from {user}:\n\n{text}",
         "support_ok": "Passed to the admin, the answer comes here.",
@@ -250,6 +282,18 @@ class Bot:
             payload["reply_markup"] = keyboard
         return self.call("sendMessage", payload)
 
+    def send_photo(self, chat_id: int, png: bytes, caption: str = "") -> dict:
+        try:
+            response = self.client.post(
+                API.format(token=BOT_TOKEN, method="sendPhoto"),
+                data={"chat_id": str(chat_id), "caption": caption, "parse_mode": "HTML"},
+                files={"photo": ("ticket.png", png, "image/png")},
+            )
+            return response.json()
+        except Exception as exc:
+            print(f"sendPhoto: {exc}", flush=True)
+            return {"ok": False, "description": str(exc)}
+
     def answer(self, callback_id: str, text: str = "", alert: bool = False) -> None:
         self.call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text, "show_alert": alert})
 
@@ -366,6 +410,17 @@ def handle_callback(bot: Bot, call: dict) -> None:
         event = find_event(int(event_id)) if event_id.isdigit() else None
         if not event:
             return
+        who = f"{user.get('first_name', '')} @{user.get('username', '')}".strip() if user.get("username") else (user.get("first_name") or str(user.get("id")))
+        if REPO.ready:
+            try:
+                pending, _ = private_repo().read_json("data/pending.json")
+                pending = pending if isinstance(pending, dict) else {}
+                pending[order_id] = who
+                for stale in list(pending)[:-200]:  # храним последние 200
+                    pending.pop(stale, None)
+                private_repo().write_json("data/pending.json", pending, f"Оплата {order_id}")
+            except Exception as exc:
+                print(f"pending: {exc}", flush=True)
         summary = t(lang, "admin_new").format(
             id=order_id.upper(),
             event=pick(event.get("title"), lang),
@@ -399,12 +454,52 @@ def handle_callback(bot: Bot, call: dict) -> None:
             return
         buyer_lang = buyer_lang if buyer_lang in LANGS else "ru"
         code = ticket_code(order_id)
-        text = t(buyer_lang, "ticket").format(
-            event=pick(event.get("title"), buyer_lang), qty=qty, code=code
-        )
+        title = pick(event.get("title"), buyer_lang)
+        text = t(buyer_lang, "ticket").format(event=title, qty=qty, code=code)
         bot.answer(call["id"], t(lang, "confirmed"))
+
+        buyer_name = buyer_id
+        if REPO.ready:
+            try:
+                pending, _ = private_repo().read_json("data/pending.json")
+                if isinstance(pending, dict) and pending.get(order_id):
+                    buyer_name = pending[order_id]
+            except Exception:
+                pass
+            try:
+                orders, _ = private_repo().read_json("data/orders.json")
+                orders = orders if isinstance(orders, list) else []
+                ticket_types = event.get("ticket_types") or []
+                price = int((ticket_types[0] or {}).get("price") or 0) if ticket_types else 0
+                before = len(orders)
+                orders = tickets.add_order(
+                    orders, order_id=order_id, event_id=int(event_id), event_title=pick(event.get("title"), "ru"),
+                    qty=int(qty or 1), buyer_id=0,
+                    buyer_name=str(buyer_name), code=code, amount=price * int(qty or 1),
+                )
+                if len(orders) != before:
+                    private_repo().write_json("data/orders.json", orders, f"Заказ {order_id}")
+            except Exception as exc:  # заказ важнее учёта: билет всё равно отправляем
+                print(f"orders: {exc}", flush=True)
+
         if buyer_id.isdigit():
-            bot.send(int(buyer_id), text)
+            try:
+                png = ticket_image.render(
+                    title=title,
+                    date_text=format_when(event.get("starts_at"), buyer_lang),
+                    place=", ".join(x for x in (event.get("venue_name"), event.get("address")) if x),
+                    qty=int(qty or 1), buyer=str(buyer_name), code=code,
+                    cover=event.get("cover_url"),
+                    qty_label={"ru": "шт.", "uz": "dona", "uz_cyrl": "дона", "en": "pcs"}.get(buyer_lang, "шт."),
+                    scan_hint={"ru": "Покажите QR на входе", "uz": "Kirishda QR-ni ko'rsating", "uz_cyrl": "Кириш жойида QR-ни кўрсатинг", "en": "Show the QR at the entrance"}.get(buyer_lang, ""),
+                )
+                caption = t(buyer_lang, "ticket_cap").format(event=title, qty=qty, code=code)
+                sent = bot.send_photo(int(buyer_id), png, caption)
+                if not sent.get("ok"):
+                    bot.send(int(buyer_id), text)
+            except Exception as exc:
+                print(f"ticket image: {exc}", flush=True)
+                bot.send(int(buyer_id), text)
         bot.send(chat_id, f"✅ {t(lang, 'confirmed')} → {buyer_id}")
         return
 
@@ -442,13 +537,13 @@ def handle_message(bot: Bot, message: dict) -> None:
             return
         bot.send(chat_id, "Админка Festivo 👇", {"inline_keyboard": [[{"text": "Открыть админку", "web_app": {"url": url}}]]})
         return
-    if text.startswith("/check"):
-        code = text.split(maxsplit=1)[1] if len(text.split()) > 1 else ""
-        order_id = verify_ticket_code(code)
-        if not order_id:
-            bot.send(chat_id, t(lang, "checked_bad"))
-        else:
-            bot.send(chat_id, t(lang, "checked_ok").format(id=order_id.upper()))
+    if text.startswith("/check") or text.startswith("/in"):
+        if user.get("id") not in (OWNERS | ADMINS | SCANNERS):
+            bot.send(chat_id, t(lang, "checked_noaccess"))
+            return
+        redeem_now = text.startswith("/in")
+        arg = text.split(maxsplit=1)[1] if len(text.split()) > 1 else ""
+        bot.send(chat_id, scan_code(arg, user.get("id") or 0, lang, redeem=redeem_now))
         return
 
     # всё остальное — вопрос администратору
@@ -458,6 +553,66 @@ def handle_message(bot: Bot, message: dict) -> None:
     sender = f"{user.get('first_name', '')} @{user.get('username', '')} ({user.get('id')})"
     for admin in sorted(OWNERS | ADMINS):
         bot.send(admin, t(lang, "support").format(user=sender, text=text))
+
+
+def format_when(value: str | None, lang: str) -> str:
+    if not value:
+        return ""
+    try:
+        from datetime import datetime
+
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return value[:16]
+    months = {
+        "ru": "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(),
+        "uz": "yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr".split(),
+        "uz_cyrl": "январь феврал март апрель май июнь июль август сентябрь октябрь ноябрь декабрь".split(),
+        "en": "January February March April May June July August September October November December".split(),
+    }.get(lang) or []
+    month = months[moment.month - 1] if months else str(moment.month)
+    return f"{moment.day} {month} {moment.year} · {moment:%H:%M}"
+
+
+def scan_code(raw: str, scanner_id: int, lang: str, *, redeem: bool) -> str:
+    """Проверка кода билета. redeem=True гасит одно место, иначе просто показывает."""
+    if not (raw or "").strip():
+        return t(lang, "checked_usage")
+    order_id, signature = tickets.split_code(raw)
+    if not order_id:
+        return t(lang, "checked_usage")
+    # если подпись указана, она обязана сходиться, иначе это подделка
+    if signature and ticket_code(order_id).upper() != f"{order_id.upper()}-{signature}":
+        return t(lang, "checked_forged")
+    if not REPO.ready:
+        return t(lang, "checked_bad")
+    try:
+        orders, _ = private_repo().read_json("data/orders.json")
+        orders = orders if isinstance(orders, list) else []
+        if not redeem:
+            found = tickets.peek(orders, order_id)
+        else:
+            found = tickets.redeem(orders, order_id, by=scanner_id)
+            if found["status"] == "ok":
+                private_repo().write_json("data/orders.json", orders, f"Вход: заказ {order_id}")
+    except Exception as exc:
+        print(f"scan: {exc}", flush=True)
+        return "⚠️ Не удалось проверить, попробуйте ещё раз."
+    if found["status"] == "not_found":
+        return t(lang, "checked_bad")
+    order = found["order"]
+    fields = dict(
+        id=order_id.upper(), event=order.get("event", ""), buyer=order.get("buyer", ""),
+        qty=order.get("qty", 0), used=order.get("used", 0), left=found.get("left", 0), took=found.get("took", 0),
+    )
+    if found["status"] == "all_used":
+        return t(lang, "checked_used").format(**fields)
+    return t(lang, "checked_ok" if redeem else "checked_peek").format(**fields)
+
+
+def message_lang(user: dict) -> str:
+    code = (user.get("language_code") or "ru").lower()
+    return "uz" if code.startswith("uz") else "en" if code.startswith("en") else "ru"
 
 
 def handle_admin_data(bot: Bot, message: dict) -> None:
@@ -471,6 +626,9 @@ def handle_admin_data(bot: Bot, message: dict) -> None:
     raw = (message.get("web_app_data") or {}).get("data") or ""
     try:
         payload = json.loads(raw)
+        if isinstance(payload, dict) and payload.get("op") == "scan":
+            bot.send(chat_id, scan_code(str(payload.get("code", "")), user.get("id") or 0, message_lang(user), redeem=bool(payload.get("in", True))))
+            return
     except Exception:
         bot.send(chat_id, "Не понял данные из приложения.")
         return

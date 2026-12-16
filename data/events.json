@@ -10,22 +10,28 @@
       "en": "Navruz Fest 2027"
     },
     "description": {
-      "ru": "Большой весенний фестиваль: музыка, еда и ремёсла со всей страны.",
-      "uz": "Bahorgi katta festival: musiqa, taom va hunarmandchilik.",
-      "en": "A big spring festival with music, food and crafts."
+      "ru": "Главный весенний праздник страны под открытым небом: живая музыка, национальная кухня, ярмарка мастеров и вечерний салют. Приходите всей семьёй и встречайте Навруз вместе с тысячами гостей.",
+      "uz": "Mamlakatning eng katta bahor bayrami ochiq osmon ostida: jonli musiqa, milliy taomlar, hunarmandlar yarmarkasi va kechki salyut. Oilangiz bilan keling, Navro'zni minglab mehmonlar bilan birga kutib oling.",
+      "uz_cyrl": "Мамлакатнинг энг катта баҳор байрами очиқ осмон остида: жонли мусиқа, миллий таомлар, ҳунармандлар ярмаркаси ва кечки салют. Оилангиз билан келинг, Наврўзни минглаб меҳмонлар билан бирга кутиб олинг.",
+      "en": "The country's biggest spring celebration under the open sky: live music, national cuisine, a craftsmen fair and an evening firework show. Bring the whole family."
     },
     "program": {
-      "ru": "12:00 открытие\n15:00 хедлайнер\n21:00 салют"
+      "ru": "14:00 Открытие и парад костюмов\n15:30 Ярмарка мастеров и дегустации\n18:00 Выступление хедлайнера\n20:30 Народные танцы и шоу света\n22:00 Праздничный салют",
+      "uz": "14:00 Ochilish va liboslar paradi\n15:30 Hunarmandlar yarmarkasi va tamaddi\n18:00 Bosh mehmon chiqishi\n20:30 Xalq raqslari va yorug'lik shousi\n22:00 Bayram salyuti",
+      "uz_cyrl": "14:00 Очилиш ва либослар парада\n15:30 Ҳунармандлар ярмаркаси ва тамадди\n18:00 Бош меҳмон чиқиши\n20:30 Халқ рақслари ва ёруғлик шоуси\n22:00 Байрам салюти",
+      "en": "14:00 Opening and costume parade\n15:30 Craft fair and tastings\n18:00 Headliner performance\n20:30 Folk dances and light show\n22:00 Festive fireworks"
     },
     "venue_name": "Humo Arena",
-    "address": "Ташкент, Чиланзар",
+    "address": "Ташкент, Чиланзар, 1-й квартал",
     "lat": 41.2995,
     "lng": 69.2401,
-    "starts_at": "2027-01-06T11:34:31.138301+00:00",
-    "ends_at": null,
+    "starts_at": "2027-03-21T14:00:00+05:00",
+    "ends_at": "2027-03-21T23:00:00+05:00",
     "status": "published",
-    "cover_url": null,
-    "gallery": [],
+    "cover_url": "img/navruz.webp",
+    "gallery": [
+      "img/navruz.webp"
+    ],
     "video_url": null,
     "currency": "UZS",
     "is_featured": true,
@@ -41,7 +47,7 @@
         "price": 99000,
         "price_regular": 150000,
         "is_early": true,
-        "early_until": "2026-12-21T11:34:31.140720+00:00",
+        "early_until": "2026-12-31T23:59:00+05:00",
         "currency": "UZS",
         "available": 499,
         "quantity": 500,
@@ -66,7 +72,19 @@
         "max_per_user": 8,
         "is_active": true
       }
-    ]
+    ],
+    "tips": {
+      "ru": "Вход с 13:00 · Дети до 6 лет бесплатно · Возьмите документ и тёплую одежду на вечер",
+      "uz": "Kirish 13:00 dan · 6 yoshgacha bolalar bepul · Hujjat va kechga issiq kiyim oling",
+      "uz_cyrl": "Кириш 13:00 дан · 6 ёшгача болалар бепул · Ҳужжат ва кечга иссиқ кийим олинг",
+      "en": "Doors 13:00 · Kids under 6 free · Bring an ID and warm clothes for the evening"
+    },
+    "address_i18n": {
+      "ru": "Ташкент, Чиланзар, 1-й квартал",
+      "uz": "Toshkent, Chilonzor, 1-kvartal",
+      "uz_cyrl": "Тошкент, Чилонзор, 1-квартал",
+      "en": "Tashkent, Chilanzar, block 1"
+    }
   },
   {
     "id": 2,
@@ -79,22 +97,28 @@
       "en": "Silk Road Jazz"
     },
     "description": {
-      "ru": "Джазовый вечер под открытым небом в Самарканде.",
-      "uz": "Samarqandda ochiq osmon ostida jaz kechasi.",
-      "en": "An open-air jazz night in Samarkand."
+      "ru": "Вечер живого джаза в сердце Самарканда: музыканты со всего Шёлкового пути, восточные мотивы и импровизации на фоне древней архитектуры. Камерная атмосфера и звук высшего качества.",
+      "uz": "Samarqand qalbida jonli jaz oqshomi: Ipak yo'lining turli burchaklaridan kelgan musiqachilar, sharqona ohanglar va qadimiy me'morchilik fonidagi improvizatsiyalar.",
+      "uz_cyrl": "Самарқанд қалбида жонли жаз оқшоми: Ипак йўлининг турли бурчакларидан келган мусиқачилар, шарқона оҳанглар ва қадимий меъморчилик фонидаги импровизациялар.",
+      "en": "An evening of live jazz in the heart of Samarkand: musicians from across the Silk Road, oriental motifs and improvisation against ancient architecture."
     },
     "program": {
-      "ru": "19:00 сбор гостей\n20:00 квартет\n22:00 джем-сейшн"
+      "ru": "19:00 Сбор гостей и welcome-напиток\n19:30 Первое отделение\n20:45 Антракт\n21:15 Второе отделение и джем-сейшн",
+      "uz": "19:00 Mehmonlar yig'ilishi va welcome ichimlik\n19:30 Birinchi qism\n20:45 Tanaffus\n21:15 Ikkinchi qism va jam-seshn",
+      "uz_cyrl": "19:00 Меҳмонлар йиғилиши ва welcome ичимлик\n19:30 Биринчи қисм\n20:45 Танаффус\n21:15 Иккинчи қисм ва жам-сешн",
+      "en": "19:00 Doors and welcome drink\n19:30 First set\n20:45 Intermission\n21:15 Second set and jam session"
     },
     "venue_name": "Registon",
-    "address": "Самарканд",
+    "address": "Самарканд, площадь Регистан, 5",
     "lat": 39.6542,
     "lng": 66.9597,
-    "starts_at": "2027-01-20T11:34:31.143393+00:00",
-    "ends_at": null,
+    "starts_at": "2027-02-14T19:00:00+05:00",
+    "ends_at": "2027-02-14T22:30:00+05:00",
     "status": "published",
-    "cover_url": null,
-    "gallery": [],
+    "cover_url": "img/jazz.webp",
+    "gallery": [
+      "img/jazz.webp"
+    ],
     "video_url": null,
     "currency": "UZS",
     "is_featured": true,
@@ -135,7 +159,19 @@
         "max_per_user": 8,
         "is_active": true
       }
-    ]
+    ],
+    "tips": {
+      "ru": "Вход с 18:30 · Дресс-код smart casual · Количество мест ограничено",
+      "uz": "Kirish 18:30 dan · Smart casual kiyim · O'rinlar soni cheklangan",
+      "uz_cyrl": "Кириш 18:30 дан · Smart casual кийим · Ўринлар сони чекланган",
+      "en": "Doors 18:30 · Smart casual · Limited seating"
+    },
+    "address_i18n": {
+      "ru": "Самарканд, площадь Регистан, 5",
+      "uz": "Samarqand, Registon maydoni, 5",
+      "uz_cyrl": "Самарқанд, Регистон майдони, 5",
+      "en": "Samarkand, Registan Square, 5"
+    }
   },
   {
     "id": 3,
@@ -148,20 +184,28 @@
       "en": "Tech Night Tashkent"
     },
     "description": {
-      "ru": "Ночная конференция про продукт, дизайн и инженерию."
+      "ru": "Ночная конференция для тех, кто строит будущее: доклады основателей и инженеров, живые демо стартапов, нетворкинг и афтерпати. Разговоры об ИИ, продуктах и деньгах без воды.",
+      "uz": "Kelajakni qurayotganlar uchun tungi konferensiya: asoschilar va muhandislar ma'ruzalari, startaplar jonli demosi, networking va afterparty. Sun'iy intellekt, mahsulot va pul haqida ortiqcha gapsiz.",
+      "uz_cyrl": "Келажакни қураётганлар учун тунги конференция: асосчилар ва муҳандислар маърузалари, стартаплар жонли демоси, нетворкинг ва афтерпати. Сунъий интеллект, маҳсулот ва пул ҳақида ортиқча гапсиз.",
+      "en": "A night conference for people building the future: talks by founders and engineers, live startup demos, networking and an after-party. AI, product and money, no fluff."
     },
     "program": {
-      "ru": "18:00 регистрация\n19:00 доклады\n23:00 нетворкинг"
+      "ru": "18:00 Регистрация и кофе\n19:00 Доклады основателей\n20:30 Демо стартапов\n21:30 Нетворкинг\n22:00 Афтерпати",
+      "uz": "18:00 Ro'yxatdan o'tish va qahva\n19:00 Asoschilar ma'ruzalari\n20:30 Startaplar demosi\n21:30 Networking\n22:00 Afterparty",
+      "uz_cyrl": "18:00 Рўйхатдан ўтиш ва қаҳва\n19:00 Асосчилар маърузалари\n20:30 Стартаплар демоси\n21:30 Нетворкинг\n22:00 Афтерпати",
+      "en": "18:00 Registration and coffee\n19:00 Founder talks\n20:30 Startup demos\n21:30 Networking\n22:00 After-party"
     },
     "venue_name": "IT Park",
-    "address": "Ташкент, Мирзо Улугбек",
+    "address": "Ташкент, Мирзо Улугбек, Буюк Ипак Йули 15",
     "lat": 41.3385,
     "lng": 69.3345,
-    "starts_at": "2026-12-28T11:34:31.147388+00:00",
-    "ends_at": null,
+    "starts_at": "2026-12-28T18:00:00+05:00",
+    "ends_at": "2026-12-28T23:00:00+05:00",
     "status": "published",
-    "cover_url": null,
-    "gallery": [],
+    "cover_url": "img/tech.webp",
+    "gallery": [
+      "img/tech.webp"
+    ],
     "video_url": null,
     "currency": "UZS",
     "is_featured": false,
@@ -184,6 +228,18 @@
         "max_per_user": 8,
         "is_active": true
       }
-    ]
+    ],
+    "tips": {
+      "ru": "Вход с 17:30 · Ноутбук брать не нужно · Визитки приветствуются",
+      "uz": "Kirish 17:30 dan · Noutbuk shart emas · Vizitkalar xush kelibsiz",
+      "uz_cyrl": "Кириш 17:30 дан · Ноутбук шарт эмас · Визиткалар хуш келибсиз",
+      "en": "Doors 17:30 · No laptop needed · Bring business cards"
+    },
+    "address_i18n": {
+      "ru": "Ташкент, Мирзо Улугбек, Буюк Ипак Йули 15",
+      "uz": "Toshkent, Mirzo Ulug'bek, Buyuk Ipak Yo'li 15",
+      "uz_cyrl": "Тошкент, Мирзо Улуғбек, Буюк Ипак Йўли 15",
+      "en": "Tashkent, Mirzo Ulugbek, Buyuk Ipak Yuli 15"
+    }
   }
 ]

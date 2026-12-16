@@ -3,48 +3,66 @@
     "id": 1,
     "name": "Humo Arena",
     "city": "Ташкент",
-    "address": "Чиланзар, 1-й квартал",
+    "address": "Ташкент, Чиланзар, 1-й квартал",
     "lat": 41.2995,
     "lng": 69.2401,
-    "cover_url": null,
+    "cover_url": "img/humo.webp",
     "description": {
-      "ru": "Главная арена страны: 12 000 мест, свет и звук уровня стадиона.",
-      "uz": "Mamlakatning asosiy arenasi: 12 000 o'rin.",
-      "uz_cyrl": "Мамлакатнинг асосий аренаси: 12 000 ўрин.",
-      "en": "The country's main arena."
+      "ru": "Главная арена страны: 12 000 мест, свет и звук уровня стадиона, удобный подъезд и парковка.",
+      "uz": "Mamlakatning asosiy arenasi: 12 000 o'rin, stadion darajasidagi yorug'lik va ovoz, qulay yo'l va parkovka.",
+      "uz_cyrl": "Мамлакатнинг асосий аренаси: 12 000 ўрин, стадион даражасидаги ёруғлик ва овоз, қулай йўл ва парковка.",
+      "en": "The country's main arena: 12,000 seats, stadium-grade light and sound, easy access and parking."
     },
-    "is_pinned": true
+    "is_pinned": true,
+    "address_i18n": {
+      "ru": "Ташкент, Чиланзар, 1-й квартал",
+      "uz": "Toshkent, Chilonzor, 1-kvartal",
+      "uz_cyrl": "Тошкент, Чилонзор, 1-квартал",
+      "en": "Tashkent, Chilanzar, block 1"
+    }
   },
   {
     "id": 2,
     "name": "Registon",
     "city": "Самарканд",
-    "address": "Регистан, 5",
+    "address": "Самарканд, площадь Регистан, 5",
     "lat": 39.6542,
     "lng": 66.9597,
-    "cover_url": null,
+    "cover_url": "img/registon.webp",
     "description": {
-      "ru": "Открытая сцена под открытым небом в историческом центре.",
-      "uz": "Tarixiy markazda ochiq osmon ostidagi sahna.",
-      "uz_cyrl": "Тарихий марказда очик осмон остидаги саҳна.",
-      "en": "Open-air stage in the old town."
+      "ru": "Историческая площадь с открытой сценой под бирюзовыми медресе. Лучший закат для концерта.",
+      "uz": "Tarixiy maydon, firuza madrasalar ostidagi ochiq sahna. Konsert uchun eng yaxshi quyosh botishi.",
+      "uz_cyrl": "Тарихий майдон, фируза мадрасалар остидаги очиқ саҳна. Концерт учун энг яхши қуёш ботиши.",
+      "en": "A historic square with an open stage beneath turquoise madrasas. The best sunset for a concert."
     },
-    "is_pinned": true
+    "is_pinned": true,
+    "address_i18n": {
+      "ru": "Самарканд, площадь Регистан, 5",
+      "uz": "Samarqand, Registon maydoni, 5",
+      "uz_cyrl": "Самарқанд, Регистон майдони, 5",
+      "en": "Samarkand, Registan Square, 5"
+    }
   },
   {
     "id": 3,
     "name": "IT Park",
     "city": "Ташкент",
-    "address": "Мирзо Улугбек, Буюк Ипак Йули 15",
+    "address": "Ташкент, Мирзо Улугбек, Буюк Ипак Йули 15",
     "lat": 41.3234,
     "lng": 69.3316,
-    "cover_url": null,
+    "cover_url": "img/itpark.webp",
     "description": {
-      "ru": "Индустриальное пространство для конференций и ночных шоу.",
-      "uz": "Konferensiya va tungi shoular uchun industriya maydoni.",
-      "uz_cyrl": "Конференция ва тунги шоулар учун индустрия майдони.",
-      "en": "Industrial space for conferences."
+      "ru": "Современный технопарк: конференц-залы, лаунж-зоны и сцена для ночных мероприятий.",
+      "uz": "Zamonaviy texnopark: konferensiya zallari, lounge zonalar va tungi tadbirlar uchun sahna.",
+      "uz_cyrl": "Замонавий технопарк: конференция заллари, лаунж зоналар ва тунги тадбирлар учун саҳна.",
+      "en": "A modern tech park: conference halls, lounge zones and a stage for night events."
     },
-    "is_pinned": false
+    "is_pinned": false,
+    "address_i18n": {
+      "ru": "Ташкент, Мирзо Улугбек, Буюк Ипак Йули 15",
+      "uz": "Toshkent, Mirzo Ulug'bek, Buyuk Ipak Yo'li 15",
+      "uz_cyrl": "Тошкент, Мирзо Улуғбек, Буюк Ипак Йўли 15",
+      "en": "Tashkent, Mirzo Ulugbek, Buyuk Ipak Yuli 15"
+    }
   }
 ]
