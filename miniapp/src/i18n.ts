@@ -138,6 +138,7 @@ const D: Record<string, [string, string, string, string]> = {
   "admin.export": ["Excel/CSV yuklab olish", "Excel/CSV юклаб олиш", "Экспорт в CSV", "Export CSV"],
   "admin.confirm": ["Tasdiqlash", "Тасдиқлаш", "Подтвердить", "Confirm"],
   "admin.refund": ["Qaytarish", "Қайтариш", "Возврат", "Refund"],
+  "admin.confirmDelete": ["O'chirishni tasdiqlang", "Ўчиришни тасдиқланг", "Точно удалить?", "Delete for sure?"],
   "admin.publish": ["E'lon qilish", "Эълон қилиш", "Опубликовать", "Publish"],
   "admin.hide": ["Yashirish", "Яшириш", "Скрыть", "Hide"],
   "admin.duplicate": ["Nusxalash", "Нусхалаш", "Дублировать", "Duplicate"],

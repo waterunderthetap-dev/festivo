@@ -40,8 +40,15 @@ export function AdminEvents() {
     await load();
   };
 
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+
   const remove = async (event: EventItem) => {
     haptic.medium();
+    if (confirmId !== event.id) {
+      setConfirmId(event.id);
+      return;
+    }
+    setConfirmId(null);
     try {
       await api.deleteEvent(event.id);
       await load();
@@ -88,11 +95,16 @@ export function AdminEvents() {
                 </Button>
               </div>
             </div>
-            {event.status !== "published" && (
-              <button onClick={() => void remove(event)} className="mt-2 text-[12px] text-red-400">
-                {t("common.delete")}
+            <div className="mt-2 flex items-center gap-3">
+              <button onClick={() => void remove(event)} className="text-[12px] font-semibold text-red-400">
+                {confirmId === event.id ? t("admin.confirmDelete") : t("common.delete")}
               </button>
-            )}
+              {confirmId === event.id && (
+                <button onClick={() => setConfirmId(null)} className="text-[12px] text-[color:var(--muted)]">
+                  {t("common.cancel")}
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </div>
